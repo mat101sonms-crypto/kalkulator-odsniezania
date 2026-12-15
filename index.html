@@ -112,7 +112,7 @@
   @media (prefers-reduced-motion: reduce) { header.zmiana { animation: none; } .zdjecie-hala { transition: none; } }
   .credit { margin: 0; justify-self: center; font-size: 12px; color: var(--ink); background: var(--glass-strong); padding: 4px 10px; border-radius: 999px; }
   .credit a { color: inherit; }
-  .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; display: grid; gap: 52px; padding-top: 14px; }
+  .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; display: grid; gap: 70px; padding-top: 14px; }
 
   /* Baner z nagłówkiem: to samo zdjęcie co w tle, przyciemnione po stronie tekstu */
   header {
@@ -135,7 +135,7 @@
   .lead { margin: 0; color: #EAF3FC; max-width: 46ch; font-size: 17px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
   header .owner-link { background: #FFFFFF; color: #0B3563; }
 
-  .steps { display: grid; gap: 52px; }
+  .steps { display: grid; gap: 70px; }
   /* Płynne szkło / lód: matowe tło, mocne rozmycie, połysk, szron na dole i błysk przy najechaniu */
   .glass {
     position: relative; isolation: isolate;
@@ -224,7 +224,7 @@
   .pitch-band { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px var(--body); }
 
   /* Pokrycia */
-  .covers { display: grid; gap: 28px 12px; padding-top: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .covers { display: grid; gap: 38px 12px; padding-top: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .cover { position: relative; }
   .cover input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .cover label {
@@ -349,29 +349,36 @@
   .panel-strefa { position: fixed; left: 0; top: 0; bottom: 0; width: 14px; z-index: 30; }
   .panel-ust { position: fixed; left: 0; top: 0; bottom: 0; z-index: 31; display: flex; align-items: center; pointer-events: none; }
   .panel-lista {
-    display: flex; flex-direction: column; gap: 6px; max-height: 100%; overflow-y: auto; scrollbar-width: none;
-    padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px) 10px;
+    display: flex; flex-direction: column; gap: 12px; max-height: 100%; overflow-y: auto; scrollbar-width: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px) 12px;
   }
   .panel-lista::-webkit-scrollbar { display: none; }
   .panel-lista a {
-    display: grid; gap: 1px; width: 210px; padding: 7px 12px; border-radius: 12px; text-decoration: none; color: var(--ink);
-    background-color: var(--tlo, rgba(218,234,252,.42));
+    position: relative; display: grid; gap: 1px; width: 210px; padding: 8px 12px; border-radius: 12px; text-decoration: none; color: var(--ink);
+    background-color: var(--tlo, rgba(218,234,252,.2));
     background-image: linear-gradient(150deg, rgba(255,255,255,.55) 0%, transparent 45%), radial-gradient(120% 90% at 100% 100%, rgba(255,255,255,.22), transparent 60%);
-    border: 1px solid rgba(255,255,255,.8); box-shadow: 0 6px 18px rgba(14,39,64,.16), inset 0 1px 0 rgba(255,255,255,.85);
-    -webkit-backdrop-filter: blur(8px) saturate(150%); backdrop-filter: blur(8px) saturate(150%);
-    text-shadow: 0 1px 1px rgba(255,255,255,.5);
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: 0 6px 18px rgba(14,39,64,.18), inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 14px rgba(255,255,255,.35), inset 0 -10px 18px rgba(170,205,235,.25);
+    -webkit-backdrop-filter: blur(5px) saturate(170%) brightness(1.06); backdrop-filter: blur(5px) saturate(170%) brightness(1.06);
+    text-shadow: 0 0 6px rgba(255,255,255,.95), 0 1px 1px rgba(255,255,255,.9);
     transform: translateX(-120%); opacity: 0;
     transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s ease, background-color .2s;
     transition-delay: calc(var(--i) * 40ms);
   }
+  /* mały nawis śniegu na każdej karcie, jak na blokach */
+  .panel-lista a::before {
+    content: ""; position: absolute; left: -3px; right: -3px; top: -9px; height: 14px; pointer-events: none;
+    background: url("nawis-sniegu.png") 0 0 / 280px 14px repeat-x;
+  }
+  .panel-lista a:nth-child(2n)::before { background-position: -110px 0; }
   .panel-lista a small { font: 600 10.5px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
   .panel-lista a b { font-size: 14px; line-height: 1.25; }
-  .panel-lista a:hover { background-color: rgba(255,255,255,.62); }
+  .panel-lista a:hover { background-color: rgba(255,255,255,.4); }
   .panel-lista a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .panel-lista a.uwaga { background-color: rgba(255,232,196,.62); }
-  .panel-lista a.alarm { background-color: rgba(214,69,69,.78); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  .panel-lista a.uwaga { background-color: rgba(255,214,150,.4); }
+  .panel-lista a.alarm { background-color: rgba(214,69,69,.62); color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
   .panel-lista a.alarm small { color: #FFE1E1; }
-  .panel-lista a.razem { background-color: rgba(29,95,166,.78); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .panel-lista a.razem { background-color: rgba(29,95,166,.6); color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
   .panel-lista a.razem small { color: #DCEBF8; }
   .panel-ust.otwarty .panel-lista { pointer-events: auto; }
   .panel-ust.otwarty .panel-lista a { transform: none; opacity: 1; }
@@ -518,20 +525,24 @@
   .btn-udostepnij:focus-visible { outline: 3px solid #FFD3A1; outline-offset: 2px; }
   .udostepnij-status { color: #EAF3FC; font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 
-  /* Nawis śniegu na górze i sople na dole każdego bloku (tekstury nawis-sniegu.png i sople.png) */
+  /* Śnieg i lód wycięte z prawdziwych zdjęć: nawis na górze, śnieg na bokach, sople na dole */
   header { position: relative; }
   .glass::after, header::before {
-    content: ""; position: absolute; left: -5px; right: -5px; top: -19px; height: 30px; z-index: 3; pointer-events: none;
-    background: url("nawis-sniegu.png") 0 0 / 600px 30px repeat-x;
-    filter: drop-shadow(0 1px 1px rgba(14,39,64,.12));
+    content: ""; position: absolute; left: -6px; right: -6px; top: -19px; bottom: 6px; z-index: 3; pointer-events: none;
+    background:
+      url("nawis-sniegu.png") 0 0 / 600px 30px repeat-x,
+      url("snieg-lewy.png") 0 20px / 12px 300px repeat-y,
+      url("snieg-prawy.png") 100% 20px / 12px 300px repeat-y;
+    filter: drop-shadow(0 1px 1.5px rgba(14,39,64,.18));
   }
   .glass::before, header::after {
-    content: ""; position: absolute; left: 14px; right: 14px; top: calc(100% - 6px); height: 40px; z-index: 3; pointer-events: none;
-    background: url("sople.png") 0 0 / 600px 40px repeat-x;
-    filter: drop-shadow(0 2px 2px rgba(14,39,64,.15));
+    content: ""; position: absolute; left: 12px; right: 12px; top: calc(100% - 9px); height: 80px; z-index: 3; pointer-events: none;
+    background: url("sople.png") 0 0 / 800px 80px repeat-x;
+    filter: drop-shadow(0 1px 1.5px rgba(14,39,64,.35));
   }
-  .glass:nth-of-type(2n)::before { background-position: -230px 0; }
-  .glass:nth-of-type(2n)::after { background-position: -310px 0; }
+  .glass:nth-of-type(2n)::before { background-position: -330px 0; }
+  .glass:nth-of-type(3n)::before { background-position: -560px 0; }
+  .glass:nth-of-type(2n)::after { background-position: -310px 0, 0 140px, 100% 60px; }
   /* mniejsze: na kafelkach wyboru */
   .cover label { position: relative; }
   .cover label::before {
@@ -539,11 +550,12 @@
     background: url("nawis-sniegu.png") 0 0 / 300px 15px repeat-x;
   }
   .cover label::after {
-    content: ""; position: absolute; left: 8px; right: 8px; top: calc(100% - 3px); height: 20px; pointer-events: none;
-    background: url("sople.png") 0 0 / 300px 20px repeat-x;
+    content: ""; position: absolute; left: 6px; right: 6px; top: calc(100% - 4px); height: 34px; pointer-events: none;
+    background: url("sople.png") 0 0 / 340px 34px repeat-x;
+    filter: drop-shadow(0 1px 1px rgba(14,39,64,.35));
   }
   .cover:nth-child(2n) label::after { background-position: -120px 0; }
-  .cover:nth-child(3n) label::after { background-position: -200px 0; }
+  .cover:nth-child(3n) label::after { background-position: -230px 0; }
   .cover:nth-child(2n) label::before { background-position: -90px 0; }
   .cover input:disabled + label::before, .cover input:disabled + label::after { opacity: .55; }
 
@@ -2118,7 +2130,7 @@ function przelicz() {
   wiersze.forEach(([kat2, wartosc, pole, klasa], i) => {
     const a = document.createElement("a");
     a.href = "#" + pole; a.dataset.pole = pole; a.style.setProperty("--i", i);
-    a.style.setProperty("--tlo", "rgba(" + ODCIENIE_LODU[i % ODCIENIE_LODU.length] + ",.42)");
+    a.style.setProperty("--tlo", "rgba(" + ODCIENIE_LODU[i % ODCIENIE_LODU.length] + ",.22)");
     if (klasa) a.className = klasa;
     const sm = document.createElement("small"), b = document.createElement("b");
     sm.textContent = kat2; b.textContent = wartosc;
