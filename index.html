@@ -225,6 +225,13 @@
   @keyframes pop { 0% { transform: scale(.85); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
   .pct { font: 600 16px var(--mono); color: var(--muted); margin-left: 6px; }
   .scale.two span { text-align: center; line-height: 1.3; }
+  /* Liczba kondygnacji: przyciski − / + powiązane z suwakiem wysokości */
+  .kondygnacje { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+  .kond-opis { font-weight: 600; color: var(--ink); }
+  .stepper { display: inline-flex; align-items: center; gap: 6px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1px rgba(29,95,166,.25); }
+  .stepper-btn { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--accent); color: #FFFFFF; font: 600 22px/1 var(--body); cursor: pointer; display: grid; place-items: center; }
+  .stepper-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .stepper output { min-width: 30px; text-align: center; font: 700 18px var(--mono); color: var(--ink); }
   .scale.two span:first-child { text-align: left; }
   .scale.two span:last-child { text-align: right; }
   .scale.two b { display: block; font-weight: 500; color: var(--ink); }
@@ -969,8 +976,17 @@
         <h2 id="h-sprzet">Wysokość budynku i sprzęt</h2>
         <span class="value"><span id="wysVal">6</span><small>m</small></span>
       </div>
+      <div class="kondygnacje">
+        <span class="kond-opis">Kondygnacje</span>
+        <div class="stepper" role="group" aria-label="Liczba kondygnacji">
+          <button class="stepper-btn" type="button" id="kondMinus" aria-label="Mniej kondygnacji">−</button>
+          <output id="kondVal" aria-live="polite">2</output>
+          <button class="stepper-btn" type="button" id="kondPlus" aria-label="Więcej kondygnacji">+</button>
+        </div>
+        <span class="hint" id="kondHint"></span>
+      </div>
       <input type="range" id="wysokosc" min="3" max="40" step="1" value="6" aria-label="Wysokość budynku w metrach">
-      <div class="scale"><span>3 m</span><span>10 m</span><span>20 m</span><span>30 m</span><span>40 m</span></div>
+      <div class="scale two" id="wysSkala" aria-hidden="true"></div>
       <div class="wskazania" id="wskazania" aria-live="polite">
         <strong id="wskTytul">Wskazania</strong>
         <ul id="wskLista"></ul>
@@ -1144,6 +1160,7 @@ const CONFIG = {
       ksztaltStart: "dwuspadowy", pokrycieStart: "blachod",
       wydajnoscDzienna: 400,    // m² dachu dziennie
       wysokoscStart: 6,
+      wysKondygnacji: 3,        // m na jedną kondygnację (z dachem i stropem)
       pvZaM2: 6,               // zł za 1 m² paneli fotowoltaicznych (ręczne, ostrożne odśnieżanie)
       pvMax: 80, pvKrok: 1, pvStart: 20
     },
@@ -1157,6 +1174,7 @@ const CONFIG = {
       ksztaltStart: "plaskiH", pokrycieStart: "membrana",
       wydajnoscDzienna: 2500,
       wysokoscStart: 10,
+      wysKondygnacji: 4.5,
       pvZaM2: 4,
       pvMax: 3000, pvKrok: 10, pvStart: 400,
       rabaty: [ { od: 5000, proc: 10 }, { od: 10000, proc: 15 } ],  // rabat za dużą powierzchnię
@@ -1351,6 +1369,9 @@ const IKONY_KSZTALT = {
 const $ = (id) => document.getElementById(id);
 // Spadek dachu w procentach = tangens kąta × 100 (np. 45° = 100%)
 const proc = (kat) => Math.round(Math.tan(kat * Math.PI / 180) * 100);
+// kondygnacje z wysokości budynku (zaokrąglone) i odmiana słowa
+const kondygnacje = (wys) => Math.max(1, Math.round(wys / OB().wysKondygnacji));
+const slowoKond = (n) => n === 1 ? "kondygnacja" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? "kondygnacje" : "kondygnacji";
 const zl = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 });
 const zl2 = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 2 });
 
@@ -1961,6 +1982,9 @@ function przelicz() {
   // model 3D (osobny skrypt na końcu strony) dostaje aktualne ustawienia
   window.ostatniStan3d = { obiekt, ks: ksztalt.id, kat, pokrycie: pokrycie.id, pv: $("pv").checked, pvIle: +$("pvIle").value, cm, kgSzczyt, wsp, alarm: CONFIG.obciazenie.alarm };
   window.dispatchEvent(new CustomEvent("dach3d", { detail: window.ostatniStan3d }));
+  // model 3D (osobny skrypt na końcu strony) dostaje aktualne ustawienia
+  window.ostatniStan3d = { obiekt, ks: ksztalt.id, kat, pokrycie: pokrycie.id, pv: $("pv").checked, pvIle: +$("pvIle").value, cm, kgSzczyt, wsp, alarm: CONFIG.obciazenie.alarm, wys: +$("wysokosc").value, kond: kondygnacje(+$("wysokosc").value) };
+  window.dispatchEvent(new CustomEvent("dach3d", { detail: window.ostatniStan3d }));
   gEl.setAttribute("aria-valuetext", `${cm} cm, ${kgM2} kg na m², ${KOLORY[stan][2]}`);
 
   // Wycena
@@ -1975,6 +1999,13 @@ function przelicz() {
   // Wysokość budynku i wskazania do użycia sprzętu
   const wys = +$("wysokosc").value;
   $("wysVal").textContent = wys;
+  const kond = kondygnacje(wys), wEl = $("wysokosc");
+  $("kondVal").textContent = kond;
+  $("kondMinus").disabled = kond <= 1;
+  $("kondPlus").disabled = kond >= kondygnacje(+wEl.max);
+  $("kondHint").textContent = `${slowoKond(kond)} · 1 kondygnacja to ok. ${OB().wysKondygnacji.toLocaleString("pl-PL")} m`;
+  $("wysSkala").innerHTML = [3, 10, 20, 30, 40].map((m) => { const k = kondygnacje(m); return `<span><b>${m} m</b>${k} kond.</span>`; }).join("");
+  wEl.setAttribute("aria-valuetext", `${wys} m, ok. ${kond} ${slowoKond(kond)}`);
   const dni = Math.max(1, Math.ceil(metraz / ob.wydajnoscDzienna));
   const powody = [];
   zalecanySprzet = [];
@@ -2124,7 +2155,7 @@ function przelicz() {
     ["Powierzchnia", `${metraz.toLocaleString("pl-PL")} m²`, "metrazNum"],
     ["Dojazd", `${km} km · ${platneKm > 0 ? "+" + zl.format(dojazd) : "gratis"}`, "km"],
     ["Wywóz śniegu", wywoz ? `tak · ok. ${Math.round(m3).toLocaleString("pl-PL")} m³` : "nie", "wywoz"],
-    ["Wysokość i sprzęt", `${wys} m${sprzetWybrany.length ? " · " + sprzetWybrany.map((sp) => sp.nazwa.split(" (")[0]).join(", ") : ""}`, sprzetWybrany.length ? "sp-" + sprzetWybrany[0].id : "wysokosc"],
+    ["Wysokość i sprzęt", `${wys} m (${kond} kond.)${sprzetWybrany.length ? " · " + sprzetWybrany.map((sp) => sp.nazwa.split(" (")[0]).join(", ") : ""}`, sprzetWybrany.length ? "sp-" + sprzetWybrany[0].id : "wysokosc"],
     ["Zabezpieczenie", zabezp.nazwa, "zb-" + zabezp.id],
     ["Termin", termin.nazwa + (abonament ? " · abonament" : ""), "tm-" + termin.id, termin.id === "pilne" ? "uwaga" : ""],
     ["Usługi dodatkowe", dodatkiWybrane.length ? dodatkiWybrane.map((d) => d.nazwa).join(", ") : "brak", "dd-" + (dodatkiWybrane[0] || CONFIG.dodatki[0]).id],
@@ -2151,7 +2182,7 @@ function przelicz() {
     dodatki: dodatkiWybrane.map((d) => d.nazwa).join(", "), dodatkiKwota: Math.round(kosztDodatkow),
     netto: Math.round(suma / (1 + CONFIG.vat / 100)),
     rabat: Math.round(rabat), noc, nocKwota: Math.round(kosztNocy),
-    wysokosc: wys, dni, sprzet: sprzetWybrany.map((sp) => sp.nazwa).join(", "), sprzetKwota: Math.round(kosztSprzetu),
+    wysokosc: wys, kondygnacje: kond, dni, sprzet: sprzetWybrany.map((sp) => sp.nazwa).join(", "), sprzetKwota: Math.round(kosztSprzetu),
     zabezpieczenie: zabezp.nazwa, zabezpieczenieKwota: Math.round(kosztZabezp),
     pv: pvOn, pvPanele: pvOn ? pvIle : 0, pvM2: pvOn ? pvM2 : 0, pvKwota: Math.round(kosztPv), pokrycie: nazwaPokrycia, metraz, km, wywoz,
     odsniezanie: Math.round(odsniezanie), wywozKwota: Math.round(kosztWywozu),
@@ -2174,6 +2205,10 @@ $("metrazNum").addEventListener("input", () => {
 $("metrazNum").addEventListener("blur", () => { const m = OB().metrazMin; if (+$("metrazNum").value < m) { $("metrazNum").value = m; $("metraz").value = m; przelicz(); } });
 $("noc").addEventListener("change", przelicz);
 $("wysokosc").addEventListener("input", przelicz);
+// przyciski − / + ustawiają suwak na pełną liczbę kondygnacji
+const ustawKond = (n) => { const el = $("wysokosc"); el.value = Math.min(+el.max, Math.max(+el.min, Math.round(n * OB().wysKondygnacji))); przelicz(); };
+$("kondMinus").addEventListener("click", () => ustawKond(kondygnacje(+$("wysokosc").value) - 1));
+$("kondPlus").addEventListener("click", () => ustawKond(kondygnacje(+$("wysokosc").value) + 1));
 $("pv").addEventListener("change", przelicz);
 $("pvIle").addEventListener("input", przelicz);
 $("grubosc").addEventListener("input", przelicz);
@@ -2641,7 +2676,7 @@ $("form").addEventListener("submit", async (e) => {
       li.append(who, m1, m2);
       if (z.snieg || z.dodatki || z.pvPanele || z.sprzet || (z.zabezpieczenie && z.zabezpieczenie !== "Bez zabezpieczenia")) {
         const sz = document.createElement("div");
-        sz.textContent = [z.snieg ? `Śnieg: ${z.snieg} (${z.obciazenieKgM2} kg/m²)` : "", z.termin ? `Termin: ${z.termin}${z.dataPref ? " od " + z.dataPref : ""}${z.abonament ? ", abonament" : ""}` : "", z.dodatki ? "Dodatki: " + z.dodatki : "", z.pvPanele ? `Fotowoltaika: ${z.pvPanele} szt. (${z.pvM2} m²)` : "", z.wysokosc ? `Wysokość ${z.wysokosc} m` : "", z.sprzet ? "Sprzęt: " + z.sprzet : "", z.zabezpieczenie && z.zabezpieczenie !== "Bez zabezpieczenia" ? "Zabezpieczenie: " + z.zabezpieczenie : ""].filter(Boolean).join(" · ");
+        sz.textContent = [z.snieg ? `Śnieg: ${z.snieg} (${z.obciazenieKgM2} kg/m²)` : "", z.termin ? `Termin: ${z.termin}${z.dataPref ? " od " + z.dataPref : ""}${z.abonament ? ", abonament" : ""}` : "", z.dodatki ? "Dodatki: " + z.dodatki : "", z.pvPanele ? `Fotowoltaika: ${z.pvPanele} szt. (${z.pvM2} m²)` : "", z.wysokosc ? `Wysokość ${z.wysokosc} m${z.kondygnacje ? ` (${z.kondygnacje} kond.)` : ""}` : "", z.sprzet ? "Sprzęt: " + z.sprzet : "", z.zabezpieczenie && z.zabezpieczenie !== "Bez zabezpieczenia" ? "Zabezpieczenie: " + z.zabezpieczenie : ""].filter(Boolean).join(" · ");
         li.appendChild(sz);
       }
       if (z.uwagi) { const u = document.createElement("div"); u.className = "meta"; u.textContent = "Uwagi: " + z.uwagi; li.appendChild(u); }
@@ -2989,34 +3024,50 @@ function polac(pts, opcje = {}) {
 }
 
 // ---------- Okna, drzwi i bramy ----------
-function otworyDomu(ks, W, D, H, hSz, a) {
-  const okno = (s, y = 1.0, w = 1.35, h = 1.35) => ({ typ: "okno", s, y, w, h });
-  const przod = [{ typ: "drzwi", s: W * 0.3, y: 0, w: 1.05, h: 2.15 }, okno(W * 0.73, 1.0, 1.5)];
-  const tyl = [okno(W * 0.28), okno(W * 0.72)];
+// okna na każdej kondygnacji (hk = wysokość jednej kondygnacji)
+function otworyDomu(ks, W, D, H, hSz, a, kond) {
+  const hk = H / kond, wh = Math.min(1.35, hk * 0.45);
+  const okno = (s, i, w = 1.35, h = wh) => ({ typ: "okno", s, y: i * hk + Math.min(1.0, hk * 0.33), w, h });
+  const naPietrach = (fn) => { const l = []; for (let i = 0; i < kond; i++) l.push(...fn(i)); return l; };
+  const przod = [{ typ: "drzwi", s: W * 0.3, y: 0, w: 1.05, h: Math.min(2.15, hk - 0.45) }, ...naPietrach((i) => (i ? [okno(W * 0.3, i), okno(W * 0.73, i, 1.5)] : [okno(W * 0.73, 0, 1.5)]))];
+  const tyl = naPietrach((i) => [okno(W * 0.28, i), okno(W * 0.72, i)]);
   const hStr = Math.min(1.15, hSz - 0.75 - 0.45 * a);
-  if (hStr >= 0.6) { przod.push(okno(W / 2, H + 0.45, 0.85, hStr)); tyl.push(okno(W / 2, H + 0.45, 0.85, hStr)); }
-  const prawa = ks === "wielospadowy" ? [okno(D * 0.12, 1.0, 1.2), okno(D * 0.88, 1.0, 1.2)] : [okno(D * 0.2), okno(D * 0.5, 1.0, 1.7), okno(D * 0.8)];
-  return { przod, tyl, prawa, lewa: [okno(D * 0.3), okno(D * 0.7)] };
+  if (hStr >= 0.6) { przod.push({ typ: "okno", s: W / 2, y: H + 0.45, w: 0.85, h: hStr }); tyl.push({ typ: "okno", s: W / 2, y: H + 0.45, w: 0.85, h: hStr }); }
+  const prawa = naPietrach((i) => (ks === "wielospadowy" ? [okno(D * 0.12, i, 1.2), okno(D * 0.88, i, 1.2)] : [okno(D * 0.2, i), okno(D * 0.5, i, 1.7), okno(D * 0.8, i)]));
+  return { przod, tyl, prawa, lewa: naPietrach((i) => [okno(D * 0.3, i), okno(D * 0.7, i)]) };
 }
-function otworyHali(W, D, H) {
+function otworyHali(W, D, H, kond) {
+  const hk = H / kond, hBramy = Math.max(2.5, Math.min(4.4, hk - 0.6));
+  const pasy = (s, w, gdzie) => {
+    const l = [];
+    for (let i = 0; i < kond; i++) {
+      const h = Math.min(1.1, hk * 0.3), y = (i + 1) * hk - Math.min(2.6, hk * 0.5);
+      if (gdzie === "prawa" && y < hBramy + 0.4) continue;
+      l.push({ typ: "pas", s, y, w, h });
+    }
+    return l;
+  };
   return {
-    przod: [{ typ: "drzwi", s: W * 0.18, y: 0, w: 1.1, h: 2.3 }, { typ: "pas", s: W * 0.6, y: H - 2.6, w: W * 0.55, h: 1.1 }],
-    tyl: [{ typ: "pas", s: W * 0.5, y: H - 2.6, w: W * 0.7, h: 1.1 }],
-    prawa: [0.22, 0.5, 0.78].map((k) => ({ typ: "brama", s: D * k, y: 0, w: 3.8, h: 4.4 })).concat([{ typ: "pas", s: D * 0.5, y: H - 1.9, w: D * 0.86, h: 0.9 }]),
-    lewa: [{ typ: "pas", s: D * 0.5, y: H - 2.6, w: D * 0.86, h: 1.1 }]
+    przod: [{ typ: "drzwi", s: W * 0.18, y: 0, w: 1.1, h: Math.min(2.3, hk - 0.4) }, ...pasy(W * 0.6, W * 0.55)],
+    tyl: pasy(W * 0.5, W * 0.7),
+    prawa: [0.22, 0.5, 0.78].map((k) => ({ typ: "brama", s: D * k, y: 0, w: 3.8, h: hBramy })).concat(pasy(D * 0.5, D * 0.86, "prawa")),
+    lewa: pasy(D * 0.5, D * 0.86)
   };
 }
 
 // ---------- Kształty budynków ----------
-function ksztaltBudynku(ks, kat, ob) {
+function ksztaltBudynku(ks, kat, ob, wys, kond) {
   const P = D3[ob], hala = ob === "hala";
-  const W = ks === "namiotowy" ? 9.4 : P.W, D = ks === "namiotowy" ? 9.4 : P.D, H = P.H, t = P.t;
+  const W = ks === "namiotowy" ? 9.4 : P.W, D = ks === "namiotowy" ? 9.4 : P.D, t = P.t;
+  // wysokość ścian z suwaka „Wysokość budynku”; bez niej domyślna
+  kond = Math.max(1, kond || 1);
+  const H = wys ? clamp(wys, hala ? 4 : 2.8, 40) : P.H, hk = H / kond;
   const W2 = W / 2, D2 = D / 2;
   const rad = kat * Math.PI / 180, a = Math.tan(rad), c = t / Math.cos(rad);
-  const B = { polacie: [], sciany: [], podporyX: [-W2, W2], zaspy: [], ozdoby: [], komin: null, szyby: [], podlogi: [[-W2, W2, -D2, D2]], W, D, H, t, x0: -W2, x1: W2, z0: -D2, z1: D2 };
+  const B = { polacie: [], sciany: [], podporyX: [-W2, W2], zaspy: [], ozdoby: [], komin: null, szyby: [], podlogi: [[-W2, W2, -D2, D2]], W, D, H, t, hk, kond, yPodlogi: kond > 1 ? H - hk : 0.03, x0: -W2, x1: W2, z0: -D2, z1: D2 };
   const pol = (pts, o) => B.polacie.push(polac(pts, o));
   const sc = (nazwa, ax, az, bx, bz, prof, otwory = [], srodek = [0, 0], o = {}) => B.sciany.push({ nazwa, a: [ax, az], b: [bx, bz], prof, otwory, srodek, ...o });
-  const O = (hSz) => (hala ? otworyHali(W, D, H) : otworyDomu(ks, W, D, H, hSz, a));
+  const O = (hSz) => (hala ? otworyHali(W, D, H, kond) : otworyDomu(ks, W, D, H, hSz, a, kond));
   const konce = (pk, o, opc) => {   // ściany szczytowe: pk = [[x, y], ...] od lewej do prawej
     sc("przod", -W2, D2, W2, D2, pk.map(([x, y]) => [x + W2, y]), o.przod, [0, 0], opc);
     sc("tyl", W2, -D2, -W2, -D2, pk.slice().reverse().map(([x, y]) => [W2 - x, y]), o.tyl, [0, 0], opc);
@@ -3249,7 +3300,7 @@ function budujSciane(sc, ob, cel, opcje) {
     };
     const miejsca = opcje.pekniecia > 1 ? [0.12, 0.38, 0.62, 0.88] : [0.15, 0.85];
     miejsca.forEach((k, i) => {
-      const s = L * k, y = Math.min(wysAt(s), P.H) - roz * 0.5;
+      const s = L * k, y = Math.min(wysAt(s), opcje.H) - roz * 0.5;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(roz, roz), material("pekniecia"));
       m.rotation.y = Math.PI; m.rotation.z = (i % 2 ? 0.25 : -0.2); m.position.set(s, y, -0.015); m.renderOrder = 2;
       wLokalnym(m);
@@ -3260,7 +3311,7 @@ function budujSciane(sc, ob, cel, opcje) {
 // ---------- Budowa całego budynku ----------
 function zbudujBudynek(stan, tryb) {
   const ob = stan.obiekt === "hala" ? "hala" : "dom", P = D3[ob];
-  const B = ksztaltBudynku(stan.ks, stan.kat, ob);
+  const B = ksztaltBudynku(stan.ks, stan.kat, ob, stan.wys, stan.kond);
   const budynek = new THREE.Group();
   const sniegM = tryb === "snieg" ? stan.cm / 100 : 0;
   const r = tryb === "snieg" ? stan.kgSzczyt / stan.alarm : 0;
@@ -3560,8 +3611,9 @@ function zbudujBudynek(stan, tryb) {
 
   // ściany, okna, cokół
   const pekniecia = tryb === "snieg" && r >= 1 ? (r >= PROG_ZAWALENIA ? 2 : 1) : 0;
-  B.sciany.forEach((sc) => budujSciane(sc, ob, budynek, { sniegM, pekniecia }));
-  B.podlogi.forEach(([x0, x1, z0, z1]) => { const p = skrzynka(x1 - x0 - 0.4, 0.05, z1 - z0 - 0.4, (x0 + x1) / 2, 0.03, (z0 + z1) / 2, material("podloga")); p.castShadow = false; budynek.add(p); });
+  B.sciany.forEach((sc) => budujSciane(sc, ob, budynek, { sniegM, pekniecia, H: B.H }));
+  // podłoga (przy kilku kondygnacjach: strop najwyższego piętra, na który spada dach)
+  B.podlogi.forEach(([x0, x1, z0, z1]) => { const p = skrzynka(x1 - x0 - 0.4, 0.05, z1 - z0 - 0.4, (x0 + x1) / 2, B.yPodlogi, (z0 + z1) / 2, material("podloga")); p.castShadow = false; budynek.add(p); });
   // przeszklenia dachu szedowego
   B.szyby.forEach((s) => {
     const g = new THREE.Mesh(new THREE.PlaneGeometry(s.z1 - s.z0, s.y1 - s.y0), material("szkloHala"));
@@ -3576,7 +3628,7 @@ function zbudujBudynek(stan, tryb) {
     if (sniegM > 0) budynek.add(poduszka(0.72, 0.72, Math.min(0.3, sniegM * 0.7), x, top + 0.08, z));
   }
   const yMax = Math.max(...B.polacie.flatMap((f) => f.pts.map((p) => p.y)));
-  return { budynek, kawalki: lista, Sc, glebokosc: yMax - B.H * 0.3, podloga: ob === "dom" ? 0.5 : 1.0, B, r, ob };
+  return { budynek, kawalki: lista, Sc, glebokosc: yMax - (B.yPodlogi + B.hk * 0.3), podloga: B.yPodlogi + (ob === "dom" ? 0.5 : 1.0), B, r, ob };
 }
 
 // kątownik pokazujący nachylenie dachu (tylko w bloku „Kąt nachylenia”)
@@ -3735,7 +3787,7 @@ class Widok {
   }
   ustaw(stan) {
     this.stan = stan;
-    const wsp = [stan.obiekt, stan.ks, stan.kat, stan.pokrycie, stan.pv ? stan.pvIle : 0];
+    const wsp = [stan.obiekt, stan.ks, stan.kat, stan.pokrycie, stan.pv ? stan.pvIle : 0, stan.wys, stan.kond];
     if (this.tryb === "snieg") wsp.push(stan.cm, stan.wsp, stan.kgSzczyt, stan.alarm);
     const klucz = wsp.join("|");
     if (klucz !== this.klucz) { this.klucz = klucz; this.doBudowy = true; this.brudny = true; }
@@ -3811,7 +3863,7 @@ class Widok {
     const B = this.bud.B, hala = this.ob === "hala", N = hala ? 520 : 340;
     const pos = new Float32Array(N * 3), vel = [], los = losowe(99);
     for (let i = 0; i < N; i++) {
-      const x = B.x0 + (B.x1 - B.x0) * los(), z = B.z0 + (B.z1 - B.z0) * los(), y = B.H * (0.6 + los() * 0.8);
+      const x = B.x0 + (B.x1 - B.x0) * los(), z = B.z0 + (B.z1 - B.z0) * los(), y = B.yPodlogi + B.hk * (0.6 + los() * 0.8);
       pos.set([x, y, z], i * 3);
       const d = Math.hypot(x, z) || 1, sp = (0.6 + los() * 2.2) * (hala ? 2.4 : 1);
       vel.push(v(x / d * sp, (0.6 + los() * 2.4) * (hala ? 1.8 : 1), z / d * sp));
