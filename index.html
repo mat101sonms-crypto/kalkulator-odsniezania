@@ -523,6 +523,18 @@
   .pv-box { display: grid; gap: 10px; }
 
 
+  /* Podskok kafelka po kliknięciu: wyskok, spłaszczenie przy lądowaniu, mniejsze odbicie */
+  .cover label.podskok { animation: podskok .62s cubic-bezier(.28,.84,.42,1); }
+  @keyframes podskok {
+    0%   { transform: translateY(0) scale(1, 1); }
+    18%  { transform: translateY(0) scale(1.04, .94); }
+    42%  { transform: translateY(-14px) scale(.97, 1.04); }
+    64%  { transform: translateY(0) scale(1.05, .93); }
+    80%  { transform: translateY(-4px) scale(.99, 1.01); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .cover label.podskok { animation: none; } }
+
   /* obwódka szkła na kafelkach */
   .cover label::before {
     content: ""; position: absolute; inset: 5px; border-radius: 14px; pointer-events: none; z-index: -1;
@@ -2312,6 +2324,17 @@ $("kopiujWycene").addEventListener("click", () => {
   });
 })();
 
+
+// ===== Podskok kafelka po kliknięciu =====
+document.addEventListener("click", (e) => {
+  const pole = e.target.closest && e.target.closest(".cover input");
+  if (!pole || pole.disabled) return;
+  const kafelek = pole.nextElementSibling;
+  kafelek.classList.remove("podskok");
+  void kafelek.offsetWidth;            // restart animacji przy kolejnym kliknięciu
+  kafelek.classList.add("podskok");
+});
+document.addEventListener("animationend", (e) => { if (e.animationName === "podskok") e.target.classList.remove("podskok"); });
 
 function ustawObiekt(id) {
   const zmianaTrybu = document.documentElement.dataset.obiekt && document.documentElement.dataset.obiekt !== id;
