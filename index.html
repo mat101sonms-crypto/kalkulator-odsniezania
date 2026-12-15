@@ -472,6 +472,7 @@
   .kontakt-wiersz { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
   .btn-tel { display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
   .btn-tel svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .btn[hidden] { display: none; }
   .uwaga-wlasciciel { padding: 12px 14px; border-radius: 12px; border: 1.5px dashed var(--accent); background: var(--accent-soft); font-size: 14px; }
   .akcje-wyceny { display: flex; flex-wrap: wrap; gap: 8px; }
   .akcje-wyceny .btn-ghost { font-size: 14px; padding: 8px 12px; }
@@ -2340,32 +2341,53 @@ document.addEventListener("animationend", (e) => { if (e.animationName === "pods
 
 // ===== Krótka wibracja telefonu po kliknięciu przycisku lub kafelka =====
 (function () {
-  const ios = !navigator.vibrate && /iPhone|iPad|iPod/.test(navigator.userAgent);
-  let ostatnio = 0, wTrakcie = false;
-  function wibruj() {
-    const teraz = Date.now();
-    if (teraz - ostatnio < 60) return;   // kliknięcie w etykietę wywołuje drugi „click” na polu
-    ostatnio = teraz;
-    if (navigator.vibrate) { navigator.vibrate(12); return; }
-    if (!ios) return;
-    // Safari na iPhonie nie ma vibrate(); od iOS 18 przełącznik <input switch> daje odczuwalne „tyknięcie”
-    wTrakcie = true;
+  const CELE = 'button, a.btn, input[type="checkbox"], input[type="radio"]';
+  if (navigator.vibrate) {
+    // Android: zwykła wibracja (krótsze niż ~25 ms wiele telefonów w ogóle nie odczuwa)
+    let ostatnio = 0;
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest && e.target.closest(CELE);
+      if (!el || el.disabled || Date.now() - ostatnio < 80) return;   // etykieta wywołuje drugi „click” na polu
+      ostatnio = Date.now();
+      try { navigator.vibrate(30); } catch (_) {}
+    });
+    return;
+  }
+  // iPhone nie ma vibrate(). „Tyknięcie” daje tylko przełącznik <input switch> przestawiony
+  // prawdziwym dotknięciem, więc nad każdym przyciskiem kładziemy niewidzialną etykietę z takim
+  // przełącznikiem, a kliknięcie przekazujemy dalej do właściwego przycisku/pola.
+  if (!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) || !("ontouchend" in document)) return;
+  const css = document.createElement("style");
+  // podwójna klasa, żeby style kafelków (.cover label) nie nadpisały nakładki
+  css.textContent = "label.haptyka.haptyka{all:unset;position:absolute;inset:0;z-index:3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}" +
+    "label.haptyka.haptyka::before,label.haptyka.haptyka::after{content:none}" +
+    "label.haptyka.haptyka input{all:unset;position:absolute;width:1px;height:1px;visibility:hidden}";
+  document.head.append(css);
+  function nakladka(cel) {
+    const host = cel.matches("input") ? (cel.closest(".cover") || cel.closest("label") || cel.parentElement) : cel;
+    if (!host || host.querySelector(":scope > .haptyka")) return;
+    if (getComputedStyle(host).position === "static") host.style.position = "relative";
     const etykieta = document.createElement("label");
+    etykieta.className = "haptyka";
+    etykieta.setAttribute("aria-hidden", "true");
     const przelacznik = document.createElement("input");
     przelacznik.type = "checkbox";
     przelacznik.setAttribute("switch", "");
-    etykieta.style.display = "none";
+    przelacznik.tabIndex = -1;
+    przelacznik.addEventListener("click", (e) => e.stopPropagation());
     etykieta.append(przelacznik);
-    document.body.append(etykieta);
-    etykieta.click();
-    etykieta.remove();
-    wTrakcie = false;
+    etykieta.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (cel.disabled) { e.preventDefault(); return; }   // bez „tyknięcia” na zablokowanym polu
+      cel.click();
+    });
+    host.append(etykieta);
   }
-  document.addEventListener("click", (e) => {
-    if (wTrakcie || !e.target.closest) return;
-    const el = e.target.closest('button, .btn, [role="tab"], input[type="checkbox"], input[type="radio"]');
-    if (el && !el.disabled) wibruj();
-  });
+  let zaplanowane = false;
+  function skanuj() { zaplanowane = false; document.querySelectorAll(CELE).forEach((el) => { if (!el.closest(".haptyka")) nakladka(el); }); }
+  skanuj();
+  new MutationObserver(() => { if (!zaplanowane) { zaplanowane = true; requestAnimationFrame(skanuj); } })
+    .observe(document.body, { childList: true, subtree: true });
 })();
 
 function ustawObiekt(id) {
@@ -2458,7 +2480,7 @@ const MAPA_SOCZEWKI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAI
     obraz.setAttribute("width", W); obraz.setAttribute("height", H);
     f.lastChild.setAttribute("scale", Math.round(Math.min(120, Math.max(28, Math.min(W, H) * 0.5))));   // siła załamania
   }));
-  document.querySelectorAll(".glass, .cover label").forEach((el, i) => {
+  document.querySelectorAll(".glass, .cover label:not(.haptyka)").forEach((el, i) => {
     const id = "soczewka" + i;
     const f = document.createElementNS(NS, "filter");
     f.setAttribute("id", id);
