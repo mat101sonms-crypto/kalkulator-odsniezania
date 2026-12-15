@@ -2338,6 +2338,36 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("animationend", (e) => { if (e.animationName === "podskok") e.target.classList.remove("podskok"); });
 
+// ===== Krótka wibracja telefonu po kliknięciu przycisku lub kafelka =====
+(function () {
+  const ios = !navigator.vibrate && /iPhone|iPad|iPod/.test(navigator.userAgent);
+  let ostatnio = 0, wTrakcie = false;
+  function wibruj() {
+    const teraz = Date.now();
+    if (teraz - ostatnio < 60) return;   // kliknięcie w etykietę wywołuje drugi „click” na polu
+    ostatnio = teraz;
+    if (navigator.vibrate) { navigator.vibrate(12); return; }
+    if (!ios) return;
+    // Safari na iPhonie nie ma vibrate(); od iOS 18 przełącznik <input switch> daje odczuwalne „tyknięcie”
+    wTrakcie = true;
+    const etykieta = document.createElement("label");
+    const przelacznik = document.createElement("input");
+    przelacznik.type = "checkbox";
+    przelacznik.setAttribute("switch", "");
+    etykieta.style.display = "none";
+    etykieta.append(przelacznik);
+    document.body.append(etykieta);
+    etykieta.click();
+    etykieta.remove();
+    wTrakcie = false;
+  }
+  document.addEventListener("click", (e) => {
+    if (wTrakcie || !e.target.closest) return;
+    const el = e.target.closest('button, .btn, [role="tab"], input[type="checkbox"], input[type="radio"]');
+    if (el && !el.disabled) wibruj();
+  });
+})();
+
 function ustawObiekt(id) {
   const zmianaTrybu = document.documentElement.dataset.obiekt && document.documentElement.dataset.obiekt !== id;
   document.documentElement.dataset.obiekt = id;
