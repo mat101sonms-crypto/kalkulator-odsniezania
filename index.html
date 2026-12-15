@@ -161,7 +161,7 @@
   /* matowa warstwa pod treścią (czytelność) + odblask światła u góry; brzegi rozmyte, krawędzie szkła zostają czyste */
   .glass::before {
     content: ""; position: absolute; inset: 10px; border-radius: 18px; pointer-events: none; z-index: -1;
-    background: radial-gradient(120% 55% at 25% 0%, rgba(255,255,255,.4), transparent 55%), rgba(244,249,255,var(--pod-tekstem, .62));
+    background: radial-gradient(120% 55% at 25% 0%, rgba(255,255,255,.4), transparent 55%), rgba(244,249,255,var(--pod-tekstem, .82));
     filter: blur(7px);
   }
   .step:hover { transform: translateY(-2px); }
@@ -373,11 +373,11 @@
   .panel-lista a { isolation: isolate; }
   .panel-lista a::before {
     content: ""; position: absolute; inset: 4px; border-radius: 13px; pointer-events: none; z-index: -1;
-    background: rgba(246,250,255,.62); filter: blur(4px);
+    background: rgba(246,250,255,.84); filter: blur(4px);
   }
-  .panel-lista a.alarm::before { background: rgba(200,50,50,.6); }
-  .panel-lista a.razem::before { background: rgba(20,80,150,.6); }
-  .panel-lista a.uwaga::before { background: rgba(255,236,205,.7); }
+  .panel-lista a.alarm::before { background: rgba(200,50,50,.82); }
+  .panel-lista a.razem::before { background: rgba(20,80,150,.82); }
+  .panel-lista a.uwaga::before { background: rgba(255,236,205,.88); }
   .panel-lista a small { font: 600 10.5px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
   .panel-lista a b { font-size: 14px; line-height: 1.25; }
   .panel-lista a:hover { background-color: rgba(255,255,255,.4); }
@@ -535,9 +535,9 @@
   /* obwódka szkła na kafelkach */
   .cover label::before {
     content: ""; position: absolute; inset: 5px; border-radius: 14px; pointer-events: none; z-index: -1;
-    background: rgba(246,250,255,.66); filter: blur(4px);
+    background: rgba(246,250,255,.85); filter: blur(4px);
   }
-  .cover input:checked + label::before { background: rgba(232,242,255,.72); }
+  .cover input:checked + label::before { background: rgba(228,240,255,.88); }
   .cover label::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.3px; pointer-events: none;
     background: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,.2) 25%, rgba(255,255,255,.05) 55%, rgba(255,255,255,.85) 100%);
