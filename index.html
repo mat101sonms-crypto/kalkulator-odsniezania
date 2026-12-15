@@ -267,6 +267,16 @@
   .cover input:disabled + label .ico { color: var(--muted); opacity: .55; }
   /* mniejsze ikonki domów i hal na kafelkach kształtu dachu */
   #ksztalty .cover .ico { width: 34px; height: 23px; margin-bottom: 4px; stroke-width: 2.6; }
+  /* obrazki 3D kształtów: małe; obok nazwy, gdy kafelek jest dość szeroki (na wąskim nad nazwą) */
+  .ikony-3d #ksztalty { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ikony-3d #ksztalty .cover { container-type: inline-size; }
+  .ikony-3d #ksztalty .cover .ico { width: 48px; height: 35px; margin: 0 0 2px; object-fit: contain; }
+  @container (min-width: 200px) {
+    .ikony-3d #ksztalty .cover label { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 1px; align-content: center; align-items: center; }
+    .ikony-3d #ksztalty .cover .ico { grid-row: 1 / span 2; margin: 0; }
+    .ikony-3d #ksztalty .cover .name, .ikony-3d #ksztalty .cover .range { grid-column: 2; min-width: 0; }
+  }
+  .ikony-3d #ksztalty .cover input:disabled + label .ico { filter: grayscale(1); }
   .cover input:disabled { cursor: not-allowed; }
   .switched { margin: 0; font-size: 14px; color: var(--accent); font-weight: 500; }
 
@@ -511,17 +521,14 @@
   .obc-viz > svg { width: 100%; max-width: 480px; height: auto; display: block; border-radius: 10px; }
   /* Wizualizacja 3D (gdy przeglądarka obsługuje WebGL; inaczej zostają rysunki SVG) */
   .v3d { display: none; }
-  .tryb-3d .v3d { display: block; position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; touch-action: pan-y; cursor: grab; background: #DCE7F1; user-select: none; -webkit-user-select: none; box-shadow: 0 10px 24px rgba(10,25,45,.18); }
+  .tryb-3d .v3d { display: block; position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #DCE7F1; user-select: none; -webkit-user-select: none; box-shadow: 0 10px 24px rgba(10,25,45,.18); }
   .tryb-3d #v3dKsztalt { aspect-ratio: 16 / 10; }
-  .tryb-3d .v3d.chwyt { cursor: grabbing; }
   .v3d canvas { display: block; width: 100%; height: 100%; }
   .tryb-3d .roof-svg, .tryb-3d #obcSvg { display: none; }
   .tryb-3d .roof-row { grid-template-columns: 1fr; }
   .tryb-3d .roof-viz { justify-items: stretch; }
   .tryb-3d .roof-badge { justify-self: center; }
   .v3d-kat { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.9); color: var(--accent); font: 600 13px var(--mono); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(10,25,45,.2); }
-  .v3d-pod { position: absolute; right: 8px; bottom: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(6,26,46,.55); color: #FFFFFF; font-size: 12px; pointer-events: none; transition: opacity .6s; }
-  .v3d-pod.schowana { opacity: 0; }
   .v3d-alarm { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 8px; background: rgba(180,35,24,.92); color: #FFFFFF; font-weight: 700; font-size: 13px; pointer-events: none; }
   .obc-opis { justify-self: stretch; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; font-size: 13px; color: var(--muted); }
   .obc-kg { font: 700 16px var(--mono); }
@@ -668,7 +675,7 @@
       </div>
       <div class="roof-row">
         <div class="roof-viz">
-        <div class="v3d" id="v3dKsztalt" aria-hidden="true"><span class="v3d-kat"></span><span class="v3d-pod">↔ Przeciągnij, aby obrócić</span></div>
+        <div class="v3d" id="v3dKsztalt" aria-hidden="true"><span class="v3d-kat"></span></div>
         <svg class="roof-svg" viewBox="0 0 240 170" aria-hidden="true">
           <defs>
             <!-- drewniane deski na ścianach -->
@@ -917,7 +924,7 @@
             <span class="obc-szczyt" id="obcSzczyt"></span>
             <span class="obc-ostrz obc-ostrzezenie" id="obcOstrzezenie" hidden><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1l11 20H1z" fill="#D64545"></path><path d="M12 7.5v6.5M12 16.8v.4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path></svg>Ryzyko uszkodzenia dachu!</span>
           </div>
-          <div class="v3d" id="v3dSnieg" role="img" aria-label="Budynek z warstwą śniegu na dachu"><span class="v3d-alarm" hidden>Przy takim obciążeniu dach może się zawalić</span><span class="v3d-pod">↔ Przeciągnij, aby obrócić</span></div>
+          <div class="v3d" id="v3dSnieg" role="img" aria-label="Budynek z warstwą śniegu na dachu"><span class="v3d-alarm" hidden>Przy takim obciążeniu dach może się zawalić</span></div>
           <svg id="obcSvg" viewBox="0 0 240 170" role="img" aria-label="Dom z warstwą śniegu na dachu">
             <defs><linearGradient id="obcNiebo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB3E0"></stop><stop offset="1" stop-color="#D6EAF8"></stop></linearGradient></defs>
             <g id="obcScena"></g>
@@ -2914,11 +2921,6 @@ const teksturaPekniec = () => plotno(256, 256, (g, w, h) => {
   galaz(w * 0.2, 10, Math.PI * 0.6, 20, 2);
   galaz(w * 0.82, 6, Math.PI * 0.4, 22, 2.2);
 });
-const teksturaPylu = () => plotno(64, 64, (g, w) => {
-  const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-  gr.addColorStop(0, "rgba(255,255,255,.9)"); gr.addColorStop(0.4, "rgba(255,255,255,.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = gr; g.fillRect(0, 0, w, w);
-});
 const teksturaNieba = () => plotno(4, 256, (g, w, h) => {
   const gr = g.createLinearGradient(0, 0, 0, h);
   gr.addColorStop(0, "#7FA8D4"); gr.addColorStop(0.45, "#B7D0E8"); gr.addColorStop(0.78, "#E9DDD0"); gr.addColorStop(1, "#F3E6D8");
@@ -3722,20 +3724,13 @@ function teren(ob) {
   return g;
 }
 
-// ---------- Widok (scena + kamera + obsługa przeciągania) ----------
+// ---------- Widok (scena + kamera; obraz nieruchomy, rysowany tylko po zmianie ustawień) ----------
 const widoki = [];
-let rafId = 0, ostatni = 0;
+let rafId = 0;
 function zaplanuj() { if (!rafId) rafId = requestAnimationFrame(petla); }
-function petla(t) {
-  rafId = 0;
-  const dt = ostatni ? Math.min(0.2, (t - ostatni) / 1000) : 0.016;
-  ostatni = t;
-  let dalej = false;
-  widoki.forEach((w) => { if (w.widoczny && (w.brudny || w.animuje)) dalej = w.klatka(dt) || dalej; });
-  if (dalej) zaplanuj(); else ostatni = 0;
-}
+function petla() { rafId = 0; widoki.forEach((w) => { if (w.widoczny && w.brudny) w.klatka(); }); }
 function usun(obj) { obj.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
-let niebo = null, sprytPylu = null;
+let niebo = null;
 
 class Widok {
   constructor(el, tryb) {
@@ -3758,24 +3753,10 @@ class Widok {
     this.slonce.shadow.mapSize.set(telefon ? 1024 : 2048, telefon ? 1024 : 2048);
     this.slonce.shadow.bias = -0.0004; this.slonce.shadow.normalBias = 0.03;
     this.scena.add(this.hemi, this.slonce, this.slonce.target);
-    this.az = 0.72; this.elew = tryb === "snieg" ? 0.36 : 0.27; this.vAz = 0;
+    this.az = 0.72; this.elew = tryb === "snieg" ? 0.36 : 0.27;
     this.cel = null; this.kam = null;
     this.p = 0; this.celZaw = false;
-    this.etyk = el.querySelector(".v3d-kat"); this.alarm = el.querySelector(".v3d-alarm"); this.pod = el.querySelector(".v3d-pod");
-    // przeciąganie: w poziomie obraca, pionowy ruch palcem dalej przewija stronę
-    let drag = null;
-    el.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; this.vAz = 0; el.classList.add("chwyt"); });
-    el.addEventListener("pointermove", (e) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      drag = { x: e.clientX, y: e.clientY };
-      this.az -= dx * 0.009; this.vAz = -dx * 0.009;
-      if (e.pointerType === "mouse") this.elew = clamp(this.elew + dy * 0.005, 0.06, 1.15);
-      if (this.pod) this.pod.classList.add("schowana");
-      this.brudny = true; zaplanuj();
-    });
-    const koniec = () => { drag = null; el.classList.remove("chwyt"); this.animuje = true; zaplanuj(); };
-    el.addEventListener("pointerup", koniec); el.addEventListener("pointercancel", koniec); el.addEventListener("pointerleave", () => { if (drag) koniec(); });
+    this.etyk = el.querySelector(".v3d-kat"); this.alarm = el.querySelector(".v3d-alarm");
     new ResizeObserver(() => this.rozmiar()).observe(el);
     new IntersectionObserver((w) => { this.widoczny = w[0].isIntersecting; if (this.widoczny) { this.brudny = true; zaplanuj(); } }, { rootMargin: "120px" }).observe(el);
     this.rozmiar();
@@ -3795,7 +3776,7 @@ class Widok {
     if (klucz !== this.klucz) { this.klucz = klucz; this.doBudowy = true; this.brudny = true; }
     if (this.tryb === "snieg") {
       const zaw = stan.kgSzczyt / stan.alarm >= PROG_ZAWALENIA;
-      if (zaw !== this.celZaw) { this.celZaw = zaw; this.animuje = true; }
+      if (zaw !== this.celZaw) { this.celZaw = zaw; this.brudny = true; }
       if (this.alarm) this.alarm.hidden = !zaw;
     }
     zaplanuj();
@@ -3830,8 +3811,7 @@ class Widok {
     const fov = this.kamera.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(fov / 2) * this.kamera.aspect);
     const odl = sf.radius / Math.sin(Math.min(fov, hfov) / 2) * 0.84;
     this.cel = { odl, x: sf.center.x * 0.6, y: sf.center.y * 0.95, z: sf.center.z * 0.6 };
-    if (!this.kam) this.kam = { ...this.cel };
-    this.animuje = true;
+    this.kam = { ...this.cel };
     // słońce i cienie dopasowane do wielkości budynku
     const R = sf.radius * 1.5, s = this.slonce, kier = v(0.72, 0.62, 0.42).normalize();
     s.position.copy(sf.center).addScaledVector(kier, R * 2.5); s.target.position.copy(sf.center);
@@ -3861,49 +3841,12 @@ class Widok {
       k.grupa.matrixWorldNeedsUpdate = true;
     });
   }
-  pyl() {
-    const B = this.bud.B, hala = this.ob === "hala", N = hala ? 520 : 340;
-    const pos = new Float32Array(N * 3), vel = [], los = losowe(99);
-    for (let i = 0; i < N; i++) {
-      const x = B.x0 + (B.x1 - B.x0) * los(), z = B.z0 + (B.z1 - B.z0) * los(), y = B.yPodlogi + B.hk * (0.6 + los() * 0.8);
-      pos.set([x, y, z], i * 3);
-      const d = Math.hypot(x, z) || 1, sp = (0.6 + los() * 2.2) * (hala ? 2.4 : 1);
-      vel.push(v(x / d * sp, (0.6 + los() * 2.4) * (hala ? 1.8 : 1), z / d * sp));
-    }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    const mat = new THREE.PointsMaterial({ map: sprytPylu || (sprytPylu = teksturaPylu()), size: hala ? 4.2 : 1.6, transparent: true, depthWrite: false, opacity: 0.9, color: 0xf5f8fb });
-    if (this.chmura) { this.scena.remove(this.chmura.obj); this.chmura.obj.geometry.dispose(); }
-    const obj = new THREE.Points(geo, mat); this.scena.add(obj);
-    this.chmura = { obj, vel, czas: 0, rozmiar: mat.size };
-  }
-  klatka(dt) {
+  klatka() {
     this.brudny = false;
-    let anim = false;
     if (this.doBudowy && this.stan) { this.doBudowy = false; this.zbuduj(); }
     if (!this.bud) return false;
-    // kamera płynnie dojeżdża do nowego kadru
-    const k = 1 - Math.pow(0.002, dt);
-    ["odl", "x", "y", "z"].forEach((p) => { const d = this.cel[p] - this.kam[p]; this.kam[p] += d * k; if (Math.abs(d) > 0.005) anim = true; });
-    if (Math.abs(this.vAz) > 1e-4) { this.az += this.vAz * (dt * 60); this.vAz *= Math.pow(0.03, dt); anim = true; }
-    // zawalenie dachu
-    if (this.tryb === "snieg") {
-      const cel = this.celZaw ? 1 : 0;
-      if (this.p !== cel) {
-        const przed = this.p;
-        this.p = malyRuch ? cel : cel ? Math.min(1, this.p + dt / 2.2) : Math.max(0, this.p - dt / 0.6);
-        if (cel && przed < 0.42 && this.p >= 0.42) this.pyl();
-        this.zawal(); anim = true;
-      }
-      if (this.chmura) {
-        const ch = this.chmura, p = ch.obj.geometry.attributes.position;
-        ch.czas += dt;
-        ch.vel.forEach((w, i) => { w.y -= 1.1 * dt; w.multiplyScalar(Math.pow(0.45, dt)); p.setXYZ(i, p.getX(i) + w.x * dt, Math.max(0.1, p.getY(i) + w.y * dt), p.getZ(i) + w.z * dt); });
-        p.needsUpdate = true;
-        ch.obj.material.opacity = 0.9 * (1 - smooth(0.4, 3.2, ch.czas));
-        ch.obj.material.size = ch.rozmiar * (1 + ch.czas * 0.6);
-        if (ch.czas > 3.3 || !this.celZaw) { this.scena.remove(ch.obj); ch.obj.geometry.dispose(); this.chmura = null; } else anim = true;
-      }
-    }
+    // widok nieruchomy: przy dużym obciążeniu od razu pokazujemy zawalony dach
+    if (this.tryb === "snieg") { const cel = this.celZaw ? 1 : 0; if (this.p !== cel) { this.p = cel; this.zawal(); } }
     const kam = this.kam, ce = Math.cos(this.elew);
     this.kamera.position.set(kam.x + Math.sin(this.az) * ce * kam.odl, kam.y + Math.sin(this.elew) * kam.odl, kam.z + Math.cos(this.az) * ce * kam.odl);
     this.kamera.lookAt(kam.x, kam.y, kam.z);
@@ -3912,9 +3855,49 @@ class Widok {
       const p = this.punktEtykiety.clone().project(this.kamera);
       this.etyk.style.transform = `translate(${((p.x + 1) / 2 * this.el.clientWidth).toFixed(1)}px, ${((1 - p.y) / 2 * this.el.clientHeight).toFixed(1)}px) translate(-50%, -50%)`;
     }
-    this.animuje = anim;
-    return anim;
+    return false;
   }
+}
+
+// Małe obrazki 3D kształtów dachu na kafelkach (rysowane raz, potem zwykłe obrazki)
+async function ikonyKsztaltow() {
+  const kafelki = [...document.querySelectorAll("#ksztalty .cover")];
+  if (!kafelki.length) return;
+  const W = 176, H = 128;
+  document.documentElement.classList.add("ikony-3d");
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(W, H, false); r.setClearColor(0x000000, 0);
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+  const scena = new THREE.Scene(), pm = new THREE.PMREMGenerator(r);
+  scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = 0.5; pm.dispose();
+  const slonce = new THREE.DirectionalLight(0xffe6c8, 2.6); slonce.castShadow = true; slonce.shadow.mapSize.set(1024, 1024);
+  scena.add(new THREE.HemisphereLight(0xdbe8f6, 0xc4ccd4, 1.1), slonce, slonce.target);
+  // przezroczysta „ziemia”, na której widać tylko cień budynku
+  const cien = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  cien.rotation.x = -Math.PI / 2; cien.receiveShadow = true; scena.add(cien);
+  const kam = new THREE.PerspectiveCamera(28, W / H, 0.3, 800);
+  for (const kaf of kafelki) {
+    const input = kaf.querySelector("input"), ob = kaf.dataset.obiekt === "hala" ? "hala" : "dom";
+    const stan = { obiekt: ob, ks: input.value, kat: ob === "hala" ? (input.value === "plaskiH" ? 3 : 15) : 35, pokrycie: ob === "hala" ? "rabek" : "dachowka", pv: false, cm: 0, kgSzczyt: 0, wsp: 1, alarm: 120, wys: ob === "hala" ? 7.5 : 3.2, kond: 1 };
+    const bud = zbudujBudynek(stan, "ksztalt"), g = new THREE.Group();
+    g.add(bud.budynek); bud.kawalki.forEach((k) => g.add(k.grupa));
+    scena.add(g);
+    const sf = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
+    const az = 0.72, el = 0.42, odl = sf.radius / Math.sin(kam.fov * Math.PI / 360) * (ob === "hala" ? 0.6 : 0.8);
+    kam.position.set(sf.center.x + Math.sin(az) * Math.cos(el) * odl, sf.center.y + Math.sin(el) * odl, sf.center.z + Math.cos(az) * Math.cos(el) * odl);
+    kam.lookAt(sf.center);
+    const R = sf.radius * 1.6;
+    slonce.position.copy(sf.center).addScaledVector(v(0.72, 0.62, 0.42).normalize(), R * 2.5); slonce.target.position.copy(sf.center);
+    Object.assign(slonce.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: R * 0.3, far: R * 5 }); slonce.shadow.camera.updateProjectionMatrix();
+    r.render(scena, kam);
+    const img = new Image(W, H);
+    img.src = r.domElement.toDataURL("image/png"); img.alt = ""; img.className = "ico ico3d"; img.setAttribute("aria-hidden", "true");
+    kaf.querySelector("label .ico").replaceWith(img);
+    scena.remove(g); usun(g);
+    await new Promise((ok) => setTimeout(ok, 0));   // nie blokujemy strony
+  }
+  r.dispose(); r.forceContextLoss();
 }
 
 function start() {
@@ -3934,6 +3917,7 @@ function start() {
   window.addEventListener("dach3d", (e) => odbierz(e.detail));
   if (window.ostatniStan3d) odbierz(window.ostatniStan3d);
   window.__wizualizacja3d = widoki;
+  setTimeout(() => ikonyKsztaltow().catch((e) => console.warn("Ikony 3D niedostępne:", e)), 300);
 }
 start();
 </script>
