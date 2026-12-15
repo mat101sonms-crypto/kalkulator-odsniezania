@@ -522,15 +522,6 @@
   .pv-tytul svg { width: 44px; height: 30px; flex: none; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .pv-box { display: grid; gap: 10px; }
 
-  /* Udostępnianie strony */
-  .udostepnij-wiersz { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
-  .btn-udostepnij {
-    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-    background: #FFFFFF; color: #0B3563; border: 0; font: 600 14px var(--body); box-shadow: 0 3px 10px rgba(0,0,0,.2);
-  }
-  .btn-udostepnij svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .btn-udostepnij:focus-visible { outline: 3px solid #FFD3A1; outline-offset: 2px; }
-  .udostepnij-status { color: #EAF3FC; font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 
   /* obwódka szkła na kafelkach */
   .cover label::before {
@@ -617,13 +608,6 @@
     <h1 id="tytul">Ile kosztuje odśnieżenie Twojego dachu?</h1>
     <p class="lead" id="lead">Ustaw kąt dachu, wybierz pokrycie i powierzchnię. Cenę widzisz od razu, a zapytanie trafia prosto do nas.</p>
     <span class="tryb" id="tryb" aria-live="polite"></span>
-    <div class="udostepnij-wiersz">
-      <button class="btn-udostepnij" type="button" id="udostepnij">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>
-        Udostępnij stronę
-      </button>
-      <span class="udostepnij-status" id="udostepnijStatus" aria-live="polite"></span>
-    </div>
   </header>
 
   <div class="tabs glass" role="tablist" aria-label="Rodzaj obiektu" id="rodzajObiektu" style="scroll-margin-top:20px">
@@ -2328,17 +2312,6 @@ $("kopiujWycene").addEventListener("click", () => {
   });
 })();
 
-// ===== Udostępnij stronę: menu udostępniania w telefonie albo kopiowanie linku =====
-$("udostepnij").addEventListener("click", async () => {
-  const st = $("udostepnijStatus");
-  const dane = { title: "Kalkulator odśnieżania dachów", text: "Sprawdź, ile kosztuje odśnieżenie dachu — cena od razu:", url: CONFIG.adresStrony };
-  if (navigator.share) {
-    try { await navigator.share(dane); st.textContent = ""; return; }
-    catch (e) { if (e && e.name === "AbortError") return; }
-  }
-  try { await navigator.clipboard.writeText(CONFIG.adresStrony); st.textContent = "Link skopiowany. Wklej go w wiadomości."; }
-  catch (e) { st.textContent = "Link do strony: " + CONFIG.adresStrony; }
-});
 
 function ustawObiekt(id) {
   const zmianaTrybu = document.documentElement.dataset.obiekt && document.documentElement.dataset.obiekt !== id;
