@@ -1,0 +1,2493 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Kalkulator wyceny odśnieżania dachów domów, hal i sklepów. Cena od razu, zapytanie prosto do firmy.">
+<title>Kalkulator odśnieżania dachu</title>
+<style>
+  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  :root {
+    /* Zimowe niebo */
+    --bg: #4A97DE;          /* niebo u góry */
+    --bg-2: #CBE6F8;        /* niebo przy horyzoncie */
+    --flake-op: .15;        /* widoczność płatków śniegu w tle */
+    --surface: #FFFFFF;
+    --ink: #061A2E;         /* głęboki granat: ostry, mocny kontrast */
+    --muted: #1C3650;
+    --line: #B7D0E6;
+    --ice: #FFFFFF;         /* śnieg na dachu */
+    --snow-edge: #8FB4D6;
+    --accent: #1D5FA6;      /* zimowy błękit */
+    --accent-ink: #FFFFFF;
+    --accent-soft: #DCEBF8;
+    /* Każdy blok ma inny odcień lodu */
+    --step1: rgba(212,242,250,.60);  /* lodowy turkus */
+    --step2: rgba(218,234,252,.60);  /* błękit */
+    --step3: rgba(214,225,241,.60);  /* stal */
+    --step4: rgba(225,224,249,.60);  /* fiolet lodu */
+    --step5: rgba(208,238,231,.60);  /* lodowiec */
+    --step6: rgba(234,226,248,.60);  /* szron */
+    --step7: rgba(214,242,250,.60);  /* lodowy turkus */
+    --step8: rgba(218,234,252,.60);  /* błękit */
+    --step9: rgba(225,224,249,.60);  /* fiolet lodu */
+    --step10: rgba(208,238,231,.60); --step11: rgba(234,226,248,.60); --step12: rgba(214,242,250,.60);
+    /* Każdy kafelek pokrycia ma inny odcień lodu */
+    --c1: rgba(212,242,250,.72); --c2: rgba(204,239,240,.72); --c3: rgba(218,234,252,.72); --c4: rgba(214,225,241,.72);
+    --c5: rgba(225,224,249,.72); --c6: rgba(234,226,248,.72); --c7: rgba(208,238,231,.72); --c8: rgba(232,241,249,.72);
+    /* Płynne szkło / lód */
+    --glass: rgba(255,255,255,.55); --glass-strong: rgba(250,253,255,.82); --glass-edge: rgba(255,255,255,.90);
+    --glass-hi: rgba(255,255,255,.60); --glass-glint: rgba(255,255,255,.70); --frost: rgba(255,255,255,.22);
+    --text-halo: rgba(255,255,255,.45);
+    /* Suwak: cieniowanie od jasnego do ciemnego */
+    --track-a: #E9F4FF; --track-b: #0B3563; --thumb-edge: #0B3563;
+    --ok: #2B7A4B; --ok-soft: #E3F2E9;
+    --err: #B42318; --err-soft: #FDECEC;
+    --disabled: rgba(233,238,242,.32);
+    --shadow: 0 1px 2px rgba(14,39,64,.10), 0 10px 28px rgba(14,39,64,.14);
+    --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: linear-gradient(180deg, var(--bg), var(--bg-2)) fixed;
+    background-color: var(--bg-2);
+    color: var(--ink);
+    font: 16px/1.5 var(--body);
+    padding-inline: 16px; padding-block: 24px 110px;
+    min-height: 100vh;
+  }
+  /* Płatki śniegu w tle */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    opacity: var(--flake-op);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cdefs%3E%3Cg id='a' stroke='white' stroke-width='1.6' stroke-linecap='round' fill='none'%3E%3Cpath d='M0 0V-11M-3.5-9L0-6L3.5-9'/%3E%3C/g%3E%3Cg id='f'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f' transform='translate(36 40) scale(1.3)'/%3E%3Cuse href='%23f' transform='translate(150 62) scale(.8) rotate(15)'/%3E%3Cuse href='%23f' transform='translate(96 150) scale(1.7) rotate(30)'/%3E%3Cuse href='%23f' transform='translate(192 178) scale(.6)'/%3E%3Cuse href='%23f' transform='translate(24 176) scale(.7) rotate(10)'/%3E%3Cg fill='white'%3E%3Ccircle cx='110' cy='30' r='2'/%3E%3Ccircle cx='70' cy='92' r='1.6'/%3E%3Ccircle cx='196' cy='118' r='2.2'/%3E%3Ccircle cx='150' cy='205' r='1.5'/%3E%3Ccircle cx='12' cy='110' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  /* Zdjęcie w tle: stoi w miejscu, bloki przesuwają się nad nim jak tafle szkła */
+  .zdjecie {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: url("dach-zachod.jpg") 55% 45% / cover no-repeat;
+  }
+  /* lekkie rozjaśnienie u góry, żeby nagłówek był czytelny */
+  .zdjecie::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.15) 30%, rgba(255,255,255,0) 50%);
+  }
+  /* Drugie zdjęcie tła: hala. Pojawia się płynnie po wybraniu zakładki „Hala, sklep, magazyn” */
+  :root { --naglowek-foto: url("dach-zachod.jpg") 60% 38% / cover no-repeat; }
+  :root[data-obiekt="hala"] { --naglowek-foto: url("hala-odsniezanie.jpg") 62% 62% / cover no-repeat; }
+  .zdjecie-hala { background-image: url("hala-odsniezanie.jpg"); background-position: 55% 60%; opacity: 0; transition: opacity .9s ease; }
+  :root[data-obiekt="hala"] .zdjecie-hala { opacity: 1; }
+  header.zmiana { animation: zmianaNaglowka .7s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zmianaNaglowka { 0% { opacity: .35; transform: scale(.985); } 100% { opacity: 1; transform: scale(1); } }
+  .tryb {
+    justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin-top: 4px;
+    padding: 6px 12px; border-radius: 999px; font: 600 13px var(--body);
+    background: rgba(255,255,255,.16); color: #FFFFFF; border: 1px solid rgba(255,255,255,.45);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .tryb svg { width: 26px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  :root[data-obiekt="hala"] .tryb { background: #F28A1E; color: #1E1405; border-color: #FFC27A; }
+  @media (prefers-reduced-motion: reduce) { header.zmiana { animation: none; } .zdjecie-hala { transition: none; } }
+  .credit { margin: 0; justify-self: center; font-size: 12px; color: var(--ink); background: var(--glass-strong); padding: 4px 10px; border-radius: 999px; }
+  .credit a { color: inherit; }
+  .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+
+  /* Baner z nagłówkiem: to samo zdjęcie co w tle, przyciemnione po stronie tekstu */
+  header {
+    display: grid; gap: 8px; padding: 30px 26px; border-radius: 18px; align-content: center; min-height: 190px;
+    background:
+      linear-gradient(90deg, rgba(4,18,34,.86) 0%, rgba(4,18,34,.66) 45%, rgba(4,18,34,.18) 80%, rgba(4,18,34,.05) 100%),
+      linear-gradient(0deg, rgba(4,18,34,.35), rgba(4,18,34,0) 50%),
+      var(--naglowek-foto);
+    border: 1px solid rgba(255,255,255,.28);
+    box-shadow: 0 14px 34px rgba(6,26,46,.35), inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  @media (max-width: 600px) {
+    header { background:
+      linear-gradient(180deg, rgba(4,18,34,.72) 0%, rgba(4,18,34,.80) 100%),
+      var(--naglowek-foto); }
+  }
+  @media (max-width: 480px) { header { padding: 18px 16px; } }
+  .eyebrow { font: 700 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #FFD3A1; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  h1 { font: 800 clamp(30px, 6vw, 50px)/1.05 var(--display); font-stretch: 80%; margin: 0; text-wrap: balance; color: #FFFFFF; max-width: 16ch; text-shadow: 0 2px 4px rgba(0,0,0,.55), 0 4px 18px rgba(0,0,0,.45); }
+  .lead { margin: 0; color: #EAF3FC; max-width: 46ch; font-size: 17px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  header .owner-link { background: #FFFFFF; color: #0B3563; }
+
+  .steps { display: grid; gap: 16px; }
+  /* Płynne szkło / lód: matowe tło, mocne rozmycie, połysk, szron na dole i błysk przy najechaniu */
+  .glass {
+    position: relative; overflow: hidden; isolation: isolate;
+    border: 1px solid var(--glass-edge); border-radius: 18px;
+    background-image:
+      linear-gradient(150deg, var(--glass-hi) 0%, transparent 38%),
+      radial-gradient(120% 90% at 100% 100%, var(--frost), transparent 60%);
+    background-size: 220% 220%, 100% 100%;
+    background-position: 0% 0%, 0 0;
+    -webkit-backdrop-filter: blur(5px) saturate(150%); backdrop-filter: blur(5px) saturate(150%);
+    text-shadow: 0 1px 1px var(--text-halo);
+    box-shadow: var(--shadow), inset 0 1px 0 var(--glass-edge), inset 0 -18px 36px var(--frost);
+    transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease, background-position .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .glass:hover { background-position: 35% 35%, 0 0; }
+  /* Przeglądarki oparte na Chromium (Chrome, Edge, Opera) potrafią załamywać tło filtrem SVG */
+  .refract .step.glass, .refract .final.glass, .refract .owner.glass {
+    backdrop-filter: url(#lod) saturate(150%);
+  }
+  .glass::after {
+    content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; z-index: -1; pointer-events: none;
+    background: linear-gradient(100deg, transparent, var(--glass-glint), transparent);
+    transform: translateX(0) rotate(12deg); opacity: 0;
+    transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
+  }
+  .glass:hover::after { transform: translateX(420%) rotate(12deg); opacity: 1; }
+  .step:hover { transform: translateY(-2px); box-shadow: var(--shadow), 0 14px 34px rgba(14,39,64,.18), inset 0 1px 0 var(--glass-edge), inset 0 -18px 36px var(--frost); }
+  .step { background-color: var(--step1); padding: 20px; display: grid; gap: 14px; }
+  .steps > .step:nth-child(2) { background-color: var(--step2); }
+  .steps > .step:nth-child(3) { background-color: var(--step3); }
+  .steps > .step:nth-child(4) { background-color: var(--step4); }
+  .steps > .step:nth-child(5) { background-color: var(--step5); }
+  .steps > .step:nth-child(6) { background-color: var(--step6); }
+  .steps > .step:nth-child(7) { background-color: var(--step7); }
+  .steps > .step:nth-child(8) { background-color: var(--step8); }
+  .steps > .step:nth-child(9) { background-color: var(--step9); }
+  .steps > .step:nth-child(10) { background-color: var(--step10); }
+  .steps > .step:nth-child(11) { background-color: var(--step11); }
+  .steps > .step:nth-child(12) { background-color: var(--step12); }
+  .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h2, .h2 { font: 700 20px/1.2 var(--display); font-stretch: 85%; margin: 0; }
+  .value { font: 600 22px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+  .value small { font: 500 14px var(--body); color: var(--muted); margin-left: 2px; }
+  .hint { margin: 0; font-size: 14px; color: var(--muted); }
+
+  /* Suwaki cieniowane od jasnego do ciemnego */
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: transparent; cursor: pointer; }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: linear-gradient(90deg, var(--track-a), var(--track-b));
+  }
+  input[type="range"]::-moz-range-track {
+    height: 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: linear-gradient(90deg, var(--track-a), var(--track-b));
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -9px;
+    border-radius: 50%; background: #FFFFFF; border: 3px solid var(--thumb-edge);
+    box-shadow: 0 2px 6px rgba(14,39,64,.35);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; border: 3px solid var(--thumb-edge);
+    box-shadow: 0 2px 6px rgba(14,39,64,.35);
+  }
+  input[type="range"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 999px; }
+  .scale { display: flex; justify-content: space-between; font: 500 12px var(--mono); color: var(--muted); }
+
+  /* Szkic dachu */
+  .roof-row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 560px) { .roof-row { grid-template-columns: 200px 1fr; align-items: center; } }
+  .roof-svg { width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto; }
+  .roof-viz { display: grid; justify-items: center; gap: 8px; }
+  .roof-badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px;
+    border: 1.5px solid var(--glass-edge); border-radius: 999px;
+    background-color: var(--glass-strong);
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 4px 12px rgba(14,39,64,.12);
+    font: 600 13px/1.2 var(--body); color: var(--ink); max-width: 100%;
+  }
+  .roof-badge .ico {
+    width: 36px; height: 24px; flex: none; color: var(--accent);
+    fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .roof-badge.pop { animation: pop .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes pop { 0% { transform: scale(.85); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
+  .pct { font: 600 16px var(--mono); color: var(--muted); margin-left: 6px; }
+  .scale.two span { text-align: center; line-height: 1.3; }
+  .scale.two span:first-child { text-align: left; }
+  .scale.two span:last-child { text-align: right; }
+  .scale.two b { display: block; font-weight: 500; color: var(--ink); }
+  .pitch-band { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px var(--body); }
+
+  /* Pokrycia */
+  .covers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .cover { position: relative; }
+  .cover input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .cover label {
+    display: grid; gap: 2px; justify-items: start; height: 100%; padding: 12px;
+    border: 1.5px solid var(--glass-edge); border-radius: 14px; cursor: pointer;
+    background-color: var(--tint, var(--glass));
+    background-image:
+      linear-gradient(155deg, var(--glass-hi) 0%, transparent 45%),
+      radial-gradient(110% 80% at 100% 100%, var(--frost), transparent 60%);
+    background-size: 220% 220%, 100% 100%;
+    background-position: 0% 0%, 0 0;
+    -webkit-backdrop-filter: blur(3px) saturate(150%); backdrop-filter: blur(3px) saturate(150%);
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 2px 8px rgba(14,39,64,.08);
+    transition: border-color .25s, transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, background-position .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .cover .ico {
+    width: 48px; height: 32px; margin-bottom: 6px; color: var(--accent);
+    fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .cover .name { font-weight: 600; font-size: 15px; line-height: 1.25; color: var(--ink); }
+  .cover .range { font: 500 12px/1.35 var(--mono); color: var(--muted); white-space: pre-line; }
+  .cover input:not(:disabled):hover + label { transform: translateY(-2px); background-position: 35% 35%, 0 0; box-shadow: inset 0 1px 0 var(--glass-edge), 0 10px 22px rgba(14,39,64,.16); }
+  .cover input:checked + label { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent), 0 6px 16px rgba(14,39,64,.14); }
+  .cover input:checked + label .name { color: var(--accent); }
+  .cover input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cover input:disabled + label { background-color: var(--disabled); background-image: none; color: var(--muted); cursor: not-allowed; border-style: dashed; border-color: var(--line); box-shadow: none; }
+  .cover input:disabled + label .name { color: var(--muted); }
+  .cover input:disabled + label .ico { color: var(--muted); opacity: .55; }
+  .cover input:disabled { cursor: not-allowed; }
+  .switched { margin: 0; font-size: 14px; color: var(--accent); font-weight: 500; }
+
+  .area-row { display: flex; gap: 12px; align-items: center; }
+  .area-row input[type="range"] { flex: 1; }
+  .num { width: 96px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: 600 16px var(--mono); }
+
+  /* Przełącznik wywozu */
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
+  .toggle input { appearance: none; -webkit-appearance: none; width: 52px; height: 30px; border-radius: 999px; background: var(--line); position: relative; flex: none; cursor: pointer; margin: 0; transition: background .15s; }
+  .toggle input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+  .toggle input:checked { background: var(--accent); }
+  .toggle input:checked::after { transform: translateX(22px); }
+  .toggle input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* Wycena + zapytanie na dole */
+  .final {
+    background-color: var(--glass-strong); padding: 20px;
+    display: grid; gap: 24px; grid-template-columns: 1fr; scroll-margin-top: 16px;
+  }
+  @media (min-width: 760px) { .final { grid-template-columns: 1fr 1fr; padding: 28px; } }
+  .price { display: grid; gap: 16px; align-content: start; }
+  .total-label { font: 600 12px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .total { font: 600 clamp(36px, 8vw, 46px)/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); }
+  .lines, .cennik { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .lines li, .cennik li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .lines li span:first-child, .cennik li span:first-child { color: var(--muted); }
+  .lines li span:last-child, .cennik li span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+  .lines li.sum { font-weight: 600; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .lines li.sum span { color: var(--ink) !important; }
+  .note { font-size: 13px; color: var(--muted); margin: 0; }
+  .cennik-box { display: grid; gap: 8px; background: var(--accent-soft); border-radius: 10px; padding: 14px; }
+  .cennik-box h3 { margin: 0; font: 700 16px/1.2 var(--display); font-stretch: 85%; }
+  .cennik-box .cennik { border-top: 0; padding-top: 0; }
+
+  form { display: grid; gap: 12px; align-content: start; }
+  @media (max-width: 759px) { form { border-top: 1px solid var(--line); padding-top: 20px; } }
+  h3.form-title { margin: 0; font: 700 22px/1.2 var(--display); font-stretch: 85%; }
+  .field { display: grid; gap: 4px; }
+  .field label { font-size: 14px; font-weight: 500; }
+  .field input, .field textarea {
+    text-shadow: none;
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--ink); font: 16px var(--body);
+  }
+  .field textarea { min-height: 72px; resize: vertical; }
+  .field input:focus-visible, .field textarea:focus-visible, .num:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .btn {
+    appearance: none; border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); font: 700 17px var(--display); font-stretch: 90%;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .status { margin: 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+  .status.ok { background: var(--ok-soft); color: var(--ok); }
+  .status.err { background: var(--err-soft); color: var(--err); }
+
+  /* Pasek z ceną przyklejony do dołu */
+  .bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: var(--glass-strong); border-top: 1px solid var(--glass-edge); box-shadow: 0 -6px 20px rgba(14,39,64,.12);
+    -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .bar-in {
+    max-width: 860px; margin: 0 auto; display: grid; align-items: center; gap: 8px 14px;
+    grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "chips cena przyciski";
+  }
+  .bar-cena { grid-area: cena; display: grid; gap: 2px; }
+  .bar-przyciski { grid-area: przyciski; display: flex; gap: 8px; }
+  /* plakietki z aktualnymi ustawieniami: kliknięcie przenosi do ustawienia */
+  .bar-chips {
+    grid-area: chips; display: flex; gap: 6px; overflow-x: auto; padding-block: 2px; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .bar-chips::-webkit-scrollbar { display: none; }
+  .bar-chips a {
+    flex: none; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    background: var(--accent-soft); color: var(--ink); border: 1px solid var(--line); font: 600 12px/1.3 var(--body); text-decoration: none;
+  }
+  .bar-chips a:hover { border-color: var(--accent); }
+  .bar-chips a:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .bar-chips a.ok { background: var(--ok-soft); color: var(--ok); border-color: #9CD3AE; }
+  .bar-chips a.uwaga { background: #FFF1DC; color: #7A4100; border-color: #E39B2F; }
+  .bar-chips a.alarm { background: #D64545; color: #FFFFFF; border-color: #B42318; }
+  @media (max-width: 640px) {
+    .bar-in { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "chips chips" "cena przyciski"; }
+  }
+  .bar-in { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cena przyciski"; }
+  @media (max-width: 640px) { .bar-in { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cena przyciski"; } }
+
+  /* Panel ustawień z lewej: karty wysuwają się po kolei, gdy myszka dotknie lewej krawędzi */
+  .panel-strefa { position: fixed; left: 0; top: 0; bottom: 0; width: 14px; z-index: 30; }
+  .panel-ust { position: fixed; left: 0; top: 0; bottom: 0; z-index: 31; display: flex; align-items: center; pointer-events: none; }
+  .panel-lista {
+    display: flex; flex-direction: column; gap: 6px; max-height: 100%; overflow-y: auto; scrollbar-width: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px) 10px;
+  }
+  .panel-lista::-webkit-scrollbar { display: none; }
+  .panel-lista a {
+    display: grid; gap: 1px; width: 210px; padding: 7px 12px; border-radius: 12px; text-decoration: none; color: var(--ink);
+    background-color: var(--tlo, rgba(218,234,252,.42));
+    background-image: linear-gradient(150deg, rgba(255,255,255,.55) 0%, transparent 45%), radial-gradient(120% 90% at 100% 100%, rgba(255,255,255,.22), transparent 60%);
+    border: 1px solid rgba(255,255,255,.8); box-shadow: 0 6px 18px rgba(14,39,64,.16), inset 0 1px 0 rgba(255,255,255,.85);
+    -webkit-backdrop-filter: blur(8px) saturate(150%); backdrop-filter: blur(8px) saturate(150%);
+    text-shadow: 0 1px 1px rgba(255,255,255,.5);
+    transform: translateX(-120%); opacity: 0;
+    transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s ease, background-color .2s;
+    transition-delay: calc(var(--i) * 40ms);
+  }
+  .panel-lista a small { font: 600 10.5px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .panel-lista a b { font-size: 14px; line-height: 1.25; }
+  .panel-lista a:hover { background-color: rgba(255,255,255,.62); }
+  .panel-lista a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .panel-lista a.uwaga { background-color: rgba(255,232,196,.62); }
+  .panel-lista a.alarm { background-color: rgba(214,69,69,.78); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  .panel-lista a.alarm small { color: #FFE1E1; }
+  .panel-lista a.razem { background-color: rgba(29,95,166,.78); color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .panel-lista a.razem small { color: #DCEBF8; }
+  .panel-ust.otwarty .panel-lista { pointer-events: auto; }
+  .panel-ust.otwarty .panel-lista a { transform: none; opacity: 1; }
+  .panel-uchwyt {
+    position: fixed; left: 0; top: 50%; z-index: 32; pointer-events: auto; cursor: pointer;
+    writing-mode: vertical-lr; transform: translateY(-50%) rotate(180deg);
+    padding: 14px 7px; border: 0; border-radius: 10px 0 0 10px;
+    background: var(--accent); color: var(--accent-ink); font: 600 12.5px var(--body); letter-spacing: .03em;
+    box-shadow: 0 4px 14px rgba(14,39,64,.3); transition: opacity .25s;
+  }
+  .panel-uchwyt:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .panel-ust.otwarty .panel-uchwyt { opacity: 0; pointer-events: none; }
+  .step.podswietl, .tabs.podswietl { box-shadow: var(--shadow), inset 0 0 0 3px var(--accent); }
+  @media (max-width: 480px) { .panel-lista a { width: 180px; } .panel-uchwyt { padding: 10px 5px; font-size: 11.5px; } }
+  @media (prefers-reduced-motion: reduce) { .panel-lista a { transition: none; } }
+
+  /* nagłówki bloków nie chowają się pod paskiem po kliknięciu plakietki */
+  .step h2, .step .h2 { scroll-margin-top: 20px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  .bottom-bar .t { font: 600 24px/1 var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bottom-bar .l { font-size: 12px; color: var(--muted); }
+  .bottom-bar a { text-decoration: none; padding: 12px 16px; font-size: 15px; }
+
+  /* Dojazd: suwak w kształcie drogi, bus jako uchwyt, dymek z kosztem */
+  .road-wrap { position: relative; padding-top: 40px; }
+  .koszt-bubble {
+    position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
+    padding: 5px 10px; border-radius: 10px; font: 600 13px var(--body);
+    background: #E39B2F; color: #1E1405; box-shadow: 0 3px 10px rgba(14,39,64,.2);
+    pointer-events: none;
+  }
+  .koszt-bubble::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: inherit; }
+  .koszt-bubble { border-color: #E39B2F; }
+  .koszt-bubble.gratis { background: #3FA45B; color: #FFFFFF; border-color: #3FA45B; }
+  #km { height: 40px; --wolne: 25%; }
+  #km::-webkit-slider-runnable-track {
+    height: 18px; border-radius: 4px; border: 0;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 10px, transparent 10px 22px) center / 100% 2px no-repeat,
+      linear-gradient(90deg, #3FA45B 0 var(--wolne), #E39B2F var(--wolne) 100%) top / 100% 3px no-repeat,
+      linear-gradient(90deg, #3FA45B 0 var(--wolne), #E39B2F var(--wolne) 100%) bottom / 100% 3px no-repeat,
+      #39434E;
+  }
+  #km::-moz-range-track {
+    height: 18px; border-radius: 4px; border: 0;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 10px, transparent 10px 22px) center / 100% 2px no-repeat,
+      linear-gradient(90deg, #3FA45B 0 var(--wolne), #E39B2F var(--wolne) 100%) top / 100% 3px no-repeat,
+      linear-gradient(90deg, #3FA45B 0 var(--wolne), #E39B2F var(--wolne) 100%) bottom / 100% 3px no-repeat,
+      #39434E;
+  }
+  #km::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 58px; height: 33px; margin-top: -8px;
+    border: 0; border-radius: 0; box-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 34'%3E%3Crect x='3' y='21' width='47' height='4' rx='1' fill='%232E353D'/%3E%3Crect x='3' y='15' width='30' height='6.5' fill='%235A6470' stroke='%232E353D' stroke-width='1'/%3E%3Cpath d='M3 15h30' stroke='%23AEB7C0' stroke-width='1'/%3E%3Cpath d='M5 9.5H31M5 12H31M8 9.5V12M13 9.5V12M18 9.5V12M23 9.5V12M28 9.5V12' stroke='%23C9CFD6' stroke-width='1' stroke-linecap='round'/%3E%3Crect x='17' y='8' width='10' height='7' rx='1.2' fill='%23D9480F' stroke='%235A1E08' stroke-width='.8'/%3E%3Cpath d='M24 8l3-4h3' fill='none' stroke='%235A1E08' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M34 21V9.5a2 2 0 0 1 2-2h7.5l6 7.5v6z' fill='%23F28A1E' stroke='%235A2E0A' stroke-width='1.1'/%3E%3Cpath d='M37 10h6l4 5h-10z' fill='%239CCBEB' stroke='%235A2E0A' stroke-width='.7'/%3E%3Crect x='38' y='3.5' width='5' height='3.5' rx='1.2' fill='%23FFC21A' stroke='%235A2E0A' stroke-width='.6'/%3E%3Cpath d='M36.5 3l-1.5-1.5M44.5 3l1.5-1.5' stroke='%23FFC21A' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M39.5 16.5v4M37.5 18.5h4M38.1 17.1l2.8 2.8M40.9 17.1l-2.8 2.8' stroke='%23FFFFFF' stroke-width='.9' stroke-linecap='round'/%3E%3Cpath d='M50 17h3' stroke='%232E353D' stroke-width='2'/%3E%3Cpath d='M53 12.5q5.5 4.5 5.5 14l-2.6 1.2q0-8-4.6-12.4z' fill='%23FFC21A' stroke='%235A2E0A' stroke-width='1'/%3E%3Cpath d='M54.5 15.5l2 1.5M55.6 19.5l2.2.6M56 23.5h2.3' stroke='%235A2E0A' stroke-width='.8'/%3E%3Ccircle cx='11' cy='26' r='4.6' fill='%231E2329' stroke='%239AA3AD' stroke-width='1.4'/%3E%3Ccircle cx='42' cy='26' r='4.6' fill='%231E2329' stroke='%239AA3AD' stroke-width='1.4'/%3E%3Ccircle cx='11' cy='26' r='1.4' fill='%239AA3AD'/%3E%3Ccircle cx='42' cy='26' r='1.4' fill='%239AA3AD'/%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
+  }
+  #km::-moz-range-thumb {
+    width: 58px; height: 33px; border: 0; border-radius: 0; box-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 34'%3E%3Crect x='3' y='21' width='47' height='4' rx='1' fill='%232E353D'/%3E%3Crect x='3' y='15' width='30' height='6.5' fill='%235A6470' stroke='%232E353D' stroke-width='1'/%3E%3Cpath d='M3 15h30' stroke='%23AEB7C0' stroke-width='1'/%3E%3Cpath d='M5 9.5H31M5 12H31M8 9.5V12M13 9.5V12M18 9.5V12M23 9.5V12M28 9.5V12' stroke='%23C9CFD6' stroke-width='1' stroke-linecap='round'/%3E%3Crect x='17' y='8' width='10' height='7' rx='1.2' fill='%23D9480F' stroke='%235A1E08' stroke-width='.8'/%3E%3Cpath d='M24 8l3-4h3' fill='none' stroke='%235A1E08' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M34 21V9.5a2 2 0 0 1 2-2h7.5l6 7.5v6z' fill='%23F28A1E' stroke='%235A2E0A' stroke-width='1.1'/%3E%3Cpath d='M37 10h6l4 5h-10z' fill='%239CCBEB' stroke='%235A2E0A' stroke-width='.7'/%3E%3Crect x='38' y='3.5' width='5' height='3.5' rx='1.2' fill='%23FFC21A' stroke='%235A2E0A' stroke-width='.6'/%3E%3Cpath d='M36.5 3l-1.5-1.5M44.5 3l1.5-1.5' stroke='%23FFC21A' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M39.5 16.5v4M37.5 18.5h4M38.1 17.1l2.8 2.8M40.9 17.1l-2.8 2.8' stroke='%23FFFFFF' stroke-width='.9' stroke-linecap='round'/%3E%3Cpath d='M50 17h3' stroke='%232E353D' stroke-width='2'/%3E%3Cpath d='M53 12.5q5.5 4.5 5.5 14l-2.6 1.2q0-8-4.6-12.4z' fill='%23FFC21A' stroke='%235A2E0A' stroke-width='1'/%3E%3Cpath d='M54.5 15.5l2 1.5M55.6 19.5l2.2.6M56 23.5h2.3' stroke='%235A2E0A' stroke-width='.8'/%3E%3Ccircle cx='11' cy='26' r='4.6' fill='%231E2329' stroke='%239AA3AD' stroke-width='1.4'/%3E%3Ccircle cx='42' cy='26' r='4.6' fill='%231E2329' stroke='%239AA3AD' stroke-width='1.4'/%3E%3Ccircle cx='11' cy='26' r='1.4' fill='%239AA3AD'/%3E%3Ccircle cx='42' cy='26' r='1.4' fill='%239AA3AD'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .legenda-drogi { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+  .legenda-drogi i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+  /* Sekcje informacyjne: atuty, realizacje, opinie, FAQ, kontakt */
+  .info { background-color: var(--glass-strong); padding: 22px; display: grid; gap: 14px; }
+  .info h2 { font-size: 22px; }
+  .atuty { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .atuty li { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+  .atuty svg { width: 22px; height: 22px; flex: none; color: var(--ok); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .galeria { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .galeria figure { margin: 0; display: grid; gap: 6px; }
+  .galeria img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; max-width: 100%; }
+  .galeria figcaption { font-size: 14px; color: var(--muted); }
+  .opinie { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .opinia { margin: 0; padding: 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 6px; }
+  .opinia .gwiazdki { color: #E39B2F; letter-spacing: 2px; }
+  .opinia cite { font-style: normal; font-size: 14px; color: var(--muted); }
+  .faq details { border-top: 1px solid var(--line); padding: 12px 0; }
+  .faq details:last-child { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; font-weight: 600; list-style-position: inside; }
+  .faq summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .faq p { margin: 8px 0 0; color: var(--muted); max-width: 70ch; }
+  .kontakt-wiersz { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .btn-tel { display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
+  .btn-tel svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .uwaga-wlasciciel { padding: 12px 14px; border-radius: 12px; border: 1.5px dashed var(--accent); background: var(--accent-soft); font-size: 14px; }
+  .akcje-wyceny { display: flex; flex-wrap: wrap; gap: 8px; }
+  .akcje-wyceny .btn-ghost { font-size: 14px; padding: 8px 12px; }
+
+  /* Suwak grubości śniegu: zielony = bezpiecznie, pomarańczowy = duże obciążenie, czerwony = zagrożenie dla dachu */
+  #grubosc { --g-uwaga: 40%; --g-alarm: 70%; --g-kolor: #3FA45B; }
+  #grubosc::-webkit-slider-runnable-track { background: linear-gradient(90deg, #3FA45B 0%, #3FA45B calc(var(--g-uwaga) - 4%), #E39B2F calc(var(--g-uwaga) + 4%), #E39B2F calc(var(--g-alarm) - 4%), #D64545 calc(var(--g-alarm) + 4%), #D64545 100%); border-color: rgba(0,0,0,.12); }
+  #grubosc::-moz-range-track { background: linear-gradient(90deg, #3FA45B 0%, #3FA45B calc(var(--g-uwaga) - 4%), #E39B2F calc(var(--g-uwaga) + 4%), #E39B2F calc(var(--g-alarm) - 4%), #D64545 calc(var(--g-alarm) + 4%), #D64545 100%); border-color: rgba(0,0,0,.12); }
+  #grubosc::-webkit-slider-thumb { border-color: var(--g-kolor); box-shadow: 0 0 0 5px color-mix(in srgb, var(--g-kolor) 30%, transparent), 0 2px 6px rgba(14,39,64,.35); transition: border-color .2s, box-shadow .2s; }
+  #grubosc::-moz-range-thumb { border-color: var(--g-kolor); box-shadow: 0 0 0 5px color-mix(in srgb, var(--g-kolor) 30%, transparent), 0 2px 6px rgba(14,39,64,.35); }
+  #gruboscVal { transition: color .2s; }
+  .stan-pill { display: inline-block; margin-left: 10px; padding: 3px 10px; border-radius: 999px; font: 600 12px var(--body); vertical-align: middle; }
+  .stan-pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .stan-pill.uwaga { background: #FFF1DC; color: #7A4100; }
+  .stan-pill.alarm { background: #D64545; color: #FFFFFF; }
+  .step[data-stan="uwaga"] { box-shadow: var(--shadow), inset 0 0 0 2px #E39B2F; }
+  .step[data-stan="alarm"] { box-shadow: var(--shadow), inset 0 0 0 2px #D64545; }
+
+  /* Wizualizacja obciążenia: śnieg rośnie, dach się ugina, pojawiają się pęknięcia */
+  .snieg-uklad { display: grid; grid-template-columns: 44px 44px minmax(0, 1fr); gap: 6px; align-items: center; }
+  .pion-skala { height: 240px; display: flex; flex-direction: column; justify-content: space-between; padding-block: 8px; font: 500 12px var(--mono); color: var(--muted); text-align: right; }
+  .pion { position: relative; height: 240px; width: 44px; }
+  /* poziomy suwak obrócony o 90°, żeby działał w każdej przeglądarce; w górę = więcej śniegu */
+  .pion #grubosc { position: absolute; left: 50%; top: 50%; width: 240px; transform: translate(-50%, -50%) rotate(-90deg); }
+  .obc-viz { display: grid; justify-items: center; min-width: 0; }
+  .obc-viz { gap: 6px; }
+  .obc-viz > svg { width: 100%; max-width: 480px; height: auto; display: block; border-radius: 10px; }
+  .obc-opis { justify-self: stretch; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; font-size: 13px; color: var(--muted); }
+  .obc-kg { font: 700 16px var(--mono); }
+  .obc-szczyt { font-weight: 700; color: #B42318; }
+  .obc-ostrz { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: #B42318; }
+  .obc-ostrz svg { width: 20px; height: 18px; }
+  @media (max-width: 420px) { .snieg-uklad { grid-template-columns: 34px 40px minmax(0, 1fr); gap: 4px; } .pion-skala { font-size: 11px; } }
+  .obc-ostrzezenie { animation: pulsOstrz 1.2s ease-in-out infinite; }
+  @keyframes pulsOstrz { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .obc-ostrzezenie { animation: none; } }
+
+  /* Obciążenie dachu śniegiem */
+  .obciazenie { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--glass-edge); font-size: 14px; }
+  .obciazenie strong { font: 700 17px/1.25 var(--display); font-stretch: 88%; }
+  .obciazenie.ok { background: var(--ok-soft); color: var(--ok); }
+  .obciazenie.uwaga { background: #FFF1DC; color: #7A4100; }
+  .obciazenie.alarm { background: var(--err-soft); color: var(--err); }
+  .netto-row { font-size: 14px; }
+
+  /* Fotowoltaika */
+  .pv-tytul { display: flex; align-items: center; gap: 12px; }
+  .pv-tytul svg { width: 44px; height: 30px; flex: none; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pv-box { display: grid; gap: 10px; }
+
+  /* Sprzęt i zabezpieczenie terenu */
+  .cover .cena { font: 600 12px var(--mono); color: var(--ink); margin-top: 2px; }
+  .tag-zal { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 11px var(--body); letter-spacing: .04em; }
+  .wskazania { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--glass-edge); }
+  .wskazania ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: 14px; }
+  .wskazania .btn-small { justify-self: start; }
+  .check-row { display: flex; gap: 10px; align-items: center; font-size: 15px; cursor: pointer; }
+  .check-row input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; margin: 0; }
+
+  /* Zakładki: dom / hala */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; background-color: var(--glass-strong); }
+  .tab {
+    appearance: none; border: 0; border-radius: 12px; padding: 12px 10px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left;
+    background: transparent; color: var(--ink); font: 700 17px/1.15 var(--display); font-stretch: 88%;
+    transition: background-color .25s, color .25s;
+  }
+  .tab svg { width: 40px; height: 27px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tab small { display: block; font: 500 12px var(--body); opacity: .85; }
+  .tab:hover { background: var(--accent-soft); }
+  .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 14px rgba(14,39,64,.25); }
+  .tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  @media (max-width: 420px) { .tab { font-size: 15px; gap: 6px; } .tab svg { width: 30px; height: 20px; } }
+
+  /* Panel właściciela */
+  .owner-link {
+    justify-self: start; display: inline-flex; gap: 6px; align-items: center; margin-bottom: 6px;
+    padding: 8px 14px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+    font: 600 14px var(--body); text-decoration: none; box-shadow: var(--shadow);
+  }
+  .owner-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .owner { scroll-margin-top: 16px; }
+  .owner-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .btn-small { padding: 9px 14px; font-size: 15px; }
+  .btn-ghost { appearance: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 5px 10px; font: 500 13px var(--body); cursor: pointer; justify-self: start; }
+  .btn-ghost.confirm { border-color: var(--err); color: var(--err); }
+  .btn-ghost:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .tag-test { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 11px var(--body); letter-spacing: .06em; }
+  .owner { background-color: var(--glass-strong); padding: 20px; display: grid; gap: 12px; }
+  .owner ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .owner li { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 4px; font-size: 14px; }
+  .owner .who { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-weight: 600; }
+  .owner .who span:last-child { font-family: var(--mono); color: var(--accent); }
+  .owner .meta { color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .roof-badge.pop { animation: none; }
+    * { transition: none !important; }
+    .glass::after { display: none; }
+    .step:hover, .cover input:hover + label { transform: none !important; }
+    .glass, .cover label { background-position: 0% 0%, 0 0 !important; }
+  }
+</style>
+
+<div class="zdjecie" role="img" aria-label="Zaśnieżony dach z bliska o zachodzie słońca"></div>
+<div class="zdjecie zdjecie-hala" role="img" aria-label="Ekipa odśnieża płaski dach hali w słoneczny dzień"></div>
+<!-- Filtr "lód": przesuwa piksele tła falą szumu, dzięki czemu tło za blokiem się załamuje -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="lod" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.007 0.013" numOctaves="2" seed="7" result="szum"></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="szum" scale="38" xChannelSelector="R" yChannelSelector="G" result="zalamane"></feDisplacementMap>
+    <feGaussianBlur in="zalamane" stdDeviation="1"></feGaussianBlur>
+  </filter>
+</svg>
+
+<div class="wrap">
+  <header>
+    <a class="owner-link" id="ownerLink" href="#owner" hidden>Zapytania od klientów: <b id="ownerCount">0</b></a>
+    <span class="eyebrow" id="firma">Odśnieżanie dachów</span>
+    <h1 id="tytul">Ile kosztuje odśnieżenie Twojego dachu?</h1>
+    <p class="lead" id="lead">Ustaw kąt dachu, wybierz pokrycie i powierzchnię. Cenę widzisz od razu, a zapytanie trafia prosto do nas.</p>
+    <span class="tryb" id="tryb" aria-live="polite"></span>
+  </header>
+
+  <div class="tabs glass" role="tablist" aria-label="Rodzaj obiektu" id="rodzajObiektu" style="scroll-margin-top:20px">
+    <button class="tab" type="button" role="tab" id="tab-dom" aria-selected="true">
+      <svg viewBox="0 0 48 32" aria-hidden="true"><path d="M8 29V17M40 29V17M8 29H40M3 18L24 5L45 18"/><rect x="20" y="21" width="7" height="8"/></svg>
+      <span>Dom<small>budynek mieszkalny</small></span>
+    </button>
+    <button class="tab" type="button" role="tab" id="tab-hala" aria-selected="false">
+      <svg viewBox="0 0 48 32" aria-hidden="true"><path d="M2 29V15L24 9L46 15V29M2 29H46"/><path d="M7 29V21H17V29M31 29V21H41V29M20 29V24H28V29"/></svg>
+      <span>Hala, sklep, magazyn<small>dach wielkopowierzchniowy</small></span>
+    </button>
+  </div>
+
+  <div class="steps">
+
+    <section class="step glass" aria-labelledby="h-kat">
+      <div class="step-head">
+        <h2 id="h-kat">Kąt nachylenia dachu</h2>
+        <span class="value"><span id="katVal">25</span><small>°</small><span class="pct">= <span id="procVal">47</span>%</span></span>
+      </div>
+      <div class="roof-row">
+        <div class="roof-viz">
+        <svg class="roof-svg" viewBox="0 0 240 170" aria-hidden="true">
+          <defs>
+            <!-- drewniane deski na ścianach -->
+            <pattern id="deski" width="10" height="6" patternUnits="userSpaceOnUse">
+              <rect width="10" height="6" fill="#B87842"></rect>
+              <rect y="0" width="10" height="1.2" fill="#C98A52"></rect>
+              <path d="M0 5.6H10" stroke="#7E4A24" stroke-width="1"></path>
+            </pattern>
+            <!-- pionowe deski w szczycie -->
+            <pattern id="deskiPion" width="6" height="10" patternUnits="userSpaceOnUse">
+              <rect width="6" height="10" fill="#B07038"></rect>
+              <path d="M5.6 0V10" stroke="#7E4A24" stroke-width="1"></path>
+            </pattern>
+            <!-- cegły komina -->
+            <pattern id="cegly" width="10" height="6" patternUnits="userSpaceOnUse">
+              <rect width="10" height="6" fill="#A44A33"></rect>
+              <path d="M0 .3H10M0 3.3H10M5 .3V3.3M0 3.3V6.3M10 3.3V6.3" stroke="#D9B8A8" stroke-width=".7"></path>
+            </pattern>
+            <!-- kamienna podmurówka -->
+            <pattern id="kamien" width="12" height="8" patternUnits="userSpaceOnUse">
+              <rect width="12" height="8" fill="#8E949B"></rect>
+              <path d="M0 4H12M4 0V4M9 4V8" stroke="#6B7077" stroke-width=".8"></path>
+            </pattern>
+            <linearGradient id="szyba" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7FB4DE"></stop><stop offset=".55" stop-color="#CFE8F8"></stop><stop offset="1" stop-color="#8DBDE3"></stop>
+            </linearGradient>
+            <!-- światło z prawej strony -->
+            <linearGradient id="swiatlo" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#2A1408" stop-opacity=".28"></stop><stop offset=".6" stop-color="#2A1408" stop-opacity="0"></stop><stop offset="1" stop-color="#FFE9C8" stop-opacity=".18"></stop>
+            </linearGradient>
+            <linearGradient id="dachowka" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5B3A2C"></stop><stop offset="1" stop-color="#3A241B"></stop>
+            </linearGradient>
+            <linearGradient id="snieg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#DCEAF7"></stop>
+            </linearGradient>
+            <radialGradient id="cienGrunt" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#2C4A6E" stop-opacity=".28"></stop><stop offset="1" stop-color="#2C4A6E" stop-opacity="0"></stop>
+            </radialGradient>
+            <!-- panele elewacyjne hali -->
+            <pattern id="panel" width="8" height="10" patternUnits="userSpaceOnUse">
+              <rect width="8" height="10" fill="#D5DBE1"></rect>
+              <path d="M7.5 0V10" stroke="#AEB7C0" stroke-width="1"></path>
+              <path d="M.4 0V10" stroke="#EEF1F4" stroke-width=".8"></path>
+            </pattern>
+          </defs>
+          <g id="domek">
+
+          <!-- zaśnieżony grunt i cień domu -->
+          <ellipse cx="120" cy="153" rx="114" ry="10" fill="url(#snieg)" stroke="#C9DCEE" stroke-width="1"></ellipse>
+          <ellipse cx="128" cy="151" rx="78" ry="6" fill="url(#cienGrunt)"></ellipse>
+
+          <!-- dym i komin (za dachem) -->
+          <g id="dym" fill="#E9EEF3" opacity=".75">
+            <circle cx="0" cy="0" r="4"></circle><circle cx="-5" cy="-8" r="5.5"></circle><circle cx="-12" cy="-17" r="7"></circle>
+          </g>
+          <rect id="komin" x="142" y="60" width="13" height="40" fill="url(#cegly)" stroke="#5E2A1C" stroke-width="1"></rect>
+          <rect id="kominCzapa" x="140" y="58" width="17" height="3" fill="#6B6F75"></rect>
+          <path id="kominSnieg" fill="#FFFFFF" stroke="#C9DCEE" stroke-width=".8"></path>
+
+          <!-- ściany z desek, światło i podmurówka -->
+          <rect x="70" y="100" width="100" height="44" fill="url(#deski)" stroke="#4A2E1E" stroke-width="1"></rect>
+          <rect x="70" y="100" width="100" height="44" fill="url(#swiatlo)"></rect>
+          <rect x="68" y="142" width="104" height="9" fill="url(#kamien)" stroke="#5A5F66" stroke-width=".8"></rect>
+          <!-- narożne belki -->
+          <rect x="70" y="100" width="4" height="42" fill="#8A5530"></rect>
+          <rect x="166" y="100" width="4" height="42" fill="#9C6438"></rect>
+
+          <!-- szczyt z pionowych desek i okienko na strychu -->
+          <polygon id="szczyt" fill="url(#deskiPion)" stroke="#4A2E1E" stroke-width="1"></polygon>
+          <g id="okienko">
+            <circle id="okienkoRama" fill="#F7F5EF" stroke="#4A2E1E" stroke-width="1"></circle>
+            <circle id="okienkoSzyba" fill="url(#szyba)"></circle>
+            <path id="okienkoKrzyz" stroke="#F7F5EF" stroke-width="1.4"></path>
+          </g>
+          <!-- cień pod okapem -->
+          <polygon id="cienOkapu" fill="#2A1408" fill-opacity=".25"></polygon>
+
+          <!-- okna -->
+          <g>
+            <rect x="79" y="109" width="24" height="22" rx="1.5" fill="#F7F5EF" stroke="#4A2E1E" stroke-width="1"></rect>
+            <rect x="81.5" y="111.5" width="19" height="17" fill="url(#szyba)"></rect>
+            <path d="M83 125L92 113M88 127L97 116" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.6"></path>
+            <path d="M91 111.5v17M81.5 120h19" stroke="#F7F5EF" stroke-width="1.8"></path>
+            <rect x="77" y="130" width="28" height="3" rx="1" fill="#E9E4D8" stroke="#4A2E1E" stroke-width=".8"></rect>
+            <path d="M77 130.5q3-3.2 7-1.4q4-2 8 0q4-2.2 8 .2q3-1.6 5 1.2z" fill="#FFFFFF" stroke="#B9D3EA" stroke-width=".6"></path>
+          </g>
+          <g>
+            <rect x="137" y="109" width="24" height="22" rx="1.5" fill="#F7F5EF" stroke="#4A2E1E" stroke-width="1"></rect>
+            <rect x="139.5" y="111.5" width="19" height="17" fill="url(#szyba)"></rect>
+            <path d="M141 125L150 113M146 127L155 116" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.6"></path>
+            <path d="M149 111.5v17M139.5 120h19" stroke="#F7F5EF" stroke-width="1.8"></path>
+            <rect x="135" y="130" width="28" height="3" rx="1" fill="#E9E4D8" stroke="#4A2E1E" stroke-width=".8"></rect>
+            <path d="M135 130.5q3-3.2 7-1.4q4-2 8 0q4-2.2 8 .2q3-1.6 5 1.2z" fill="#FFFFFF" stroke="#B9D3EA" stroke-width=".6"></path>
+          </g>
+
+          <!-- drzwi z płycinami -->
+          <rect x="109" y="117" width="22" height="26" rx="1.5" fill="#F7F5EF" stroke="#4A2E1E" stroke-width="1"></rect>
+          <rect x="111" y="119" width="18" height="24" fill="#6A3A20"></rect>
+          <rect x="113" y="121" width="14" height="8" rx="1" fill="none" stroke="#4E2A16" stroke-width="1"></rect>
+          <rect x="113" y="132" width="14" height="9" rx="1" fill="none" stroke="#4E2A16" stroke-width="1"></rect>
+          <circle cx="126.5" cy="131" r="1.3" fill="#E8C35A"></circle>
+          <path d="M107 117h26l-2-4h-22z" fill="#5B3A2C"></path>
+          <path d="M106 114q4-3.5 9-1.5q5-2.6 10 0q5-2 9 1.5z" fill="#FFFFFF" stroke="#C9DCEE" stroke-width=".6"></path>
+          <!-- schodek przed drzwiami -->
+          <rect x="106" y="143" width="28" height="4" fill="#9AA0A6"></rect>
+
+          <!-- zaspy pod ścianą -->
+          <path d="M58 156q8-9 20-6q10-6 20-2q8-3 10 0v8zM132 156v-8q6-4 16-1q12-6 22 0q8-2 14 9z" fill="url(#snieg)" stroke="#C9DCEE" stroke-width=".8"></path>
+
+          <!-- dach z grubością, deska okapowa, gruba czapa śniegu i sople -->
+          <polygon id="dach" fill="url(#dachowka)" stroke="#2A1810" stroke-width="1"></polygon>
+          <polygon id="sniegDach" fill="url(#snieg)" stroke="#BFD6EC" stroke-width="1" stroke-linejoin="round"></polygon>
+          <path id="pv" fill="#1F3B63" stroke="#D5E0EC" stroke-width=".7"></path>
+          <path id="pvLinie" fill="none" stroke="#7F9CC0" stroke-width=".6"></path>
+          <path id="sople" fill="#E8F4FD" stroke="#A9CBE8" stroke-width=".6"></path>
+
+          <!-- lukarna (tylko przy dachu wielospadowym) -->
+          <g id="lukarna" style="display:none">
+            <polygon id="lukSciana" fill="url(#deskiPion)" stroke="#4A2E1E" stroke-width="1"></polygon>
+            <rect id="lukOkno" width="10" height="9" fill="url(#szyba)" stroke="#F7F5EF" stroke-width="1.5"></rect>
+            <polyline id="lukDach" fill="none" stroke="#3A241B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+            <polyline id="lukSniegBrzeg" fill="none" stroke="#BFD6EC" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+            <polyline id="lukSnieg" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          </g>
+
+          <!-- miara kąta -->
+          <line id="poziom" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"></line>
+          <path id="arc" fill="none" stroke="var(--accent)" stroke-width="2"></path>
+          </g>
+          <g id="hala" style="display:none">
+            <ellipse cx="120" cy="153" rx="118" ry="9" fill="url(#snieg)" stroke="#C9DCEE" stroke-width="1"></ellipse>
+            <ellipse cx="128" cy="151" rx="104" ry="5" fill="url(#cienGrunt)"></ellipse>
+            <!-- ściany z paneli -->
+            <polygon id="hSciana" fill="url(#panel)" stroke="#5A6470" stroke-width="1"></polygon>
+            <rect x="20" y="112" width="200" height="38" fill="url(#swiatlo)"></rect>
+            <path id="hSzklo" fill="url(#szyba)" stroke="#5A6470" stroke-width=".8"></path>
+            <polygon id="hCien" fill="#1E2A36" fill-opacity=".22"></polygon>
+            <!-- pas okien -->
+            <rect x="26" y="116" width="188" height="7" fill="url(#szyba)" stroke="#5A6470" stroke-width=".8"></rect>
+            <path d="M46 116v7M66 116v7M86 116v7M106 116v7M126 116v7M146 116v7M166 116v7M186 116v7M206 116v7" stroke="#5A6470" stroke-width=".8"></path>
+            <!-- bramy segmentowe -->
+            <rect x="32" y="128" width="38" height="22" fill="#C3CAD2" stroke="#5A6470" stroke-width="1"></rect>
+            <path d="M32 132.4h38M32 136.8h38M32 141.2h38M32 145.6h38" stroke="#9AA3AD" stroke-width=".8"></path>
+            <rect x="170" y="128" width="38" height="22" fill="#C3CAD2" stroke="#5A6470" stroke-width="1"></rect>
+            <path d="M170 132.4h38M170 136.8h38M170 141.2h38M170 145.6h38" stroke="#9AA3AD" stroke-width=".8"></path>
+            <!-- wejście do sklepu z daszkiem -->
+            <rect x="104" y="129" width="32" height="21" fill="url(#szyba)" stroke="#3A4654" stroke-width="1.2"></rect>
+            <path d="M120 129v21M112 129v21M128 129v21" stroke="#3A4654" stroke-width=".8"></path>
+            <rect x="98" y="125" width="44" height="4" fill="#3A4654"></rect>
+            <path d="M97 125.5q5-4 11-1.5q6-3 12 0q6-3 12 0q6-2.6 11 1.5z" fill="#FFFFFF" stroke="#C9DCEE" stroke-width=".6"></path>
+            <rect x="20" y="147" width="200" height="4" fill="#8E949B"></rect>
+            <path d="M12 156q10-8 22-5q8-3 14 1v4zM192 156v-4q8-5 18-2q8-1 16 6z" fill="url(#snieg)" stroke="#C9DCEE" stroke-width=".8"></path>
+            <!-- dach, śnieg, worki śnieżne w koszach i sople -->
+            <path id="hDach" fill="#4B5560" stroke="#2E353D" stroke-width="1"></path>
+            <path id="hSnieg" fill="url(#snieg)" stroke="#BFD6EC" stroke-width="1" stroke-linejoin="round"></path>
+            <path id="hPv" fill="#1F3B63" stroke="#D5E0EC" stroke-width=".7"></path>
+            <path id="hPvLinie" fill="none" stroke="#7F9CC0" stroke-width=".6"></path>
+            <path id="hWorki" fill="#FFFFFF" stroke="#BFD6EC" stroke-width=".8"></path>
+            <path id="hSople" fill="#E8F4FD" stroke="#A9CBE8" stroke-width=".6"></path>
+            <!-- attyka (murek wokół dachu płaskiego) -->
+            <g id="hAttyka">
+              <rect x="18" y="102" width="204" height="10" fill="#B9C1CA" stroke="#5A6470" stroke-width="1"></rect>
+              <rect x="17" y="98.5" width="206" height="5" rx="2.5" fill="#FFFFFF" stroke="#BFD6EC" stroke-width=".8"></rect>
+            </g>
+            <line id="hPoziom" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"></line>
+            <path id="hArc" fill="none" stroke="var(--accent)" stroke-width="2"></path>
+          </g>
+          <text id="angLbl" x="6" y="18" fill="var(--ink)" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="600">25° = 47%</text>
+        </svg>
+        <div class="roof-badge" id="roofBadge" aria-live="polite">
+          <svg class="ico" id="roofIco" viewBox="0 0 48 32" aria-hidden="true"></svg>
+          <span id="roofName">Blachodachówka</span>
+        </div>
+        </div>
+        <div style="display:grid;gap:8px">
+          <input type="range" id="kat" min="0" max="60" step="1" value="25" aria-label="Kąt nachylenia dachu w stopniach (procenty pokazane obok)">
+          <div class="scale two" id="katSkala" aria-hidden="true"></div>
+          <div><span class="pitch-band" id="band">Średni spadek</span></div>
+          <p class="hint">Spadek podajemy w stopniach i w procentach. 45° to 100%, czyli 1 m w górę na każdy 1 m w poziomie.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-ksztalt">
+      <div class="step-head">
+        <h2 id="h-ksztalt">Kształt dachu</h2>
+      </div>
+      <p class="hint" id="ksztaltHint"></p>
+      <div class="covers" id="ksztalty" role="radiogroup" aria-labelledby="h-ksztalt"></div>
+      <div class="field" id="innyKsztaltBox" hidden>
+        <label for="innyKsztalt">Opisz kształt dachu</label>
+        <input id="innyKsztalt" placeholder="np. dach półszczytowy, z wieżyczką, z kilkoma lukarnami">
+      </div>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-pokrycie">
+      <div class="step-head">
+        <h2 id="h-pokrycie">Rodzaj pokrycia</h2>
+      </div>
+      <p class="hint">Pokazujemy pokrycia, które pasują do ustawionego kąta. Szare nie występują przy takim nachyleniu.</p>
+      <div class="covers" id="covers" role="radiogroup" aria-labelledby="h-pokrycie"></div>
+      <div class="field" id="inneBox" hidden>
+        <label for="innePokrycie">Jakie masz pokrycie?</label>
+        <input id="innePokrycie" placeholder="np. łupek naturalny, strzecha, poliwęglan">
+      </div>
+      <p class="switched" id="switched" hidden></p>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-pv">
+      <label class="toggle" for="pv">
+        <span class="pv-tytul">
+          <svg viewBox="0 0 48 32" aria-hidden="true"><path d="M7 29L13 12H43L37 29Z"/><path d="M10 20.5H40M19 12L16 29M28 12L26.5 29M37 12L36 29"/><circle cx="8" cy="6" r="3"/><path d="M8 0.5v1.5M2.5 6H4M12 6h1.5M4 2l1 1M12 2l-1 1"/></svg>
+          <span style="display:grid;gap:4px">
+            <span class="h2" id="h-pv">Fotowoltaika na dachu</span>
+            <span class="hint">Czy na dachu są panele fotowoltaiczne?</span>
+          </span>
+        </span>
+        <input type="checkbox" id="pv">
+      </label>
+      <div class="pv-box" id="pvBox" hidden>
+        <div class="step-head">
+          <span class="h2" style="font-size:17px">Liczba paneli</span>
+          <span class="value"><span id="pvVal">20</span><small>szt.</small></span>
+        </div>
+        <input type="range" id="pvIle" min="1" max="80" step="1" value="20" aria-label="Liczba paneli fotowoltaicznych">
+        <div class="scale" id="pvSkala"><span>1</span><span>80</span></div>
+        <p class="hint" id="pvInfo"></p>
+      </div>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-snieg">
+      <div class="step-head">
+        <h2 id="h-snieg">Śnieg na dachu<span class="stan-pill ok" id="gruboscStan">bezpiecznie</span></h2>
+        <span class="value"><span id="gruboscVal">30</span><small>cm</small></span>
+      </div>
+      <div class="snieg-uklad">
+        <div class="pion-skala" aria-hidden="true"><span>100 cm</span><span>75</span><span>50</span><span>25</span><span>5 cm</span></div>
+        <div class="pion">
+          <input type="range" id="grubosc" min="5" max="100" step="5" value="30" aria-label="Grubość warstwy śniegu w centymetrach" aria-orientation="vertical">
+        </div>
+        <div class="obc-viz">
+          <div class="obc-opis" aria-hidden="true">
+            <span class="obc-kg" id="obcKg"></span>
+            <span id="obcTony"></span>
+            <span class="obc-szczyt" id="obcSzczyt"></span>
+            <span class="obc-ostrz obc-ostrzezenie" id="obcOstrzezenie" hidden><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1l11 20H1z" fill="#D64545"></path><path d="M12 7.5v6.5M12 16.8v.4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path></svg>Ryzyko uszkodzenia dachu!</span>
+          </div>
+          <svg id="obcSvg" viewBox="0 0 240 170" role="img" aria-label="Dom z warstwą śniegu na dachu">
+            <defs><linearGradient id="obcNiebo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB3E0"></stop><stop offset="1" stop-color="#D6EAF8"></stop></linearGradient></defs>
+            <g id="obcScena"></g>
+          </svg>
+        </div>
+      </div>
+      <p class="hint">Jaki to śnieg? Mokry i ubity waży kilka razy więcej niż świeży puch.</p>
+      <div class="covers" id="rodzajeSniegu" role="radiogroup" aria-labelledby="h-snieg"></div>
+      <div class="obciazenie" id="obciazenie" aria-live="polite"></div>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-metraz">
+      <div class="step-head">
+        <h2 id="h-metraz">Powierzchnia dachu</h2>
+        <span class="value"><span id="metrazVal">150</span><small>m²</small></span>
+      </div>
+      <div class="area-row">
+        <input type="range" id="metraz" min="20" max="2000" step="10" value="150" aria-label="Powierzchnia dachu w metrach kwadratowych">
+        <input type="number" class="num" id="metrazNum" min="20" max="10000" step="1" value="150" aria-label="Wpisz dokładną powierzchnię">
+      </div>
+      <div class="scale" id="metrazSkala"><span>20 m²</span><span>2000 m²</span></div>
+      <p class="hint">Większy dach? Wpisz dokładny metraż w okienku obok suwaka.</p>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-dojazd">
+      <div class="step-head">
+        <h2 id="h-dojazd">Odległość dojazdu</h2>
+        <span class="value"><span id="kmVal">40</span><small>km</small></span>
+      </div>
+      <div class="road-wrap">
+        <output class="koszt-bubble gratis" id="kmBubble" for="km">gratis</output>
+        <input type="range" id="km" min="0" max="400" step="5" value="40" aria-label="Odległość dojazdu w kilometrach">
+      </div>
+      <div class="scale"><span>0 km</span><span>100 km</span><span>200 km</span><span>300 km</span><span>400 km</span></div>
+      <div class="legenda-drogi" id="legendaDrogi"></div>
+      <p class="hint" id="kmHint"></p>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-wywoz">
+      <label class="toggle" for="wywoz">
+        <span style="display:grid;gap:4px">
+          <span class="h2" id="h-wywoz">Wywóz śniegu z posesji</span>
+          <span class="hint" id="wywozHint"></span>
+        </span>
+        <input type="checkbox" id="wywoz">
+      </label>
+      <label class="toggle" for="noc" id="nocRow" hidden>
+        <span style="display:grid;gap:4px">
+          <span class="h2">Praca nocą lub poza godzinami otwarcia</span>
+          <span class="hint" id="nocHint"></span>
+        </span>
+        <input type="checkbox" id="noc">
+      </label>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-sprzet">
+      <div class="step-head">
+        <h2 id="h-sprzet">Wysokość budynku i sprzęt</h2>
+        <span class="value"><span id="wysVal">6</span><small>m</small></span>
+      </div>
+      <input type="range" id="wysokosc" min="3" max="40" step="1" value="6" aria-label="Wysokość budynku w metrach">
+      <div class="scale"><span>3 m</span><span>10 m</span><span>20 m</span><span>30 m</span><span>40 m</span></div>
+      <div class="wskazania" id="wskazania" aria-live="polite">
+        <strong id="wskTytul">Wskazania</strong>
+        <ul id="wskLista"></ul>
+        <button class="btn btn-small" type="button" id="dodajZalecane">Dodaj zalecany sprzęt</button>
+      </div>
+      <p class="hint">Zaznacz sprzęt, który chcesz uwzględnić w wycenie. Cena za dzień pracy, liczba dni wynika z powierzchni dachu.</p>
+      <div class="covers" id="sprzet" aria-labelledby="h-sprzet"></div>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-zabezp">
+      <div class="step-head">
+        <h2 id="h-zabezp">Zabezpieczenie terenu</h2>
+      </div>
+      <p class="hint">Spadający śnieg i lód są groźne dla przechodniów. W mieście, przy chodniku lub wejściu do sklepu teren trzeba wygrodzić.</p>
+      <label class="check-row" for="przyChodniku">
+        <input type="checkbox" id="przyChodniku">
+        <span>Przy budynku jest chodnik, ulica lub wejście z ruchem pieszych</span>
+      </label>
+      <div class="covers" id="zabezpieczenia" role="radiogroup" aria-labelledby="h-zabezp"></div>
+    </section>
+    <section class="step glass" aria-labelledby="h-termin">
+      <div class="step-head">
+        <h2 id="h-termin">Termin wykonania</h2>
+      </div>
+      <div class="covers" id="terminy" role="radiogroup" aria-labelledby="h-termin"></div>
+      <div class="field">
+        <label for="dataPref">Preferowany dzień (opcjonalnie)</label>
+        <input type="date" id="dataPref">
+      </div>
+      <label class="toggle" for="abonament">
+        <span style="display:grid;gap:4px">
+          <span class="h2">Abonament na cały sezon</span>
+          <span class="hint" id="abonamentHint"></span>
+        </span>
+        <input type="checkbox" id="abonament">
+      </label>
+    </section>
+
+    <section class="step glass" aria-labelledby="h-dodatki">
+      <div class="step-head">
+        <h2 id="h-dodatki">Usługi dodatkowe</h2>
+      </div>
+      <p class="hint">Zrobimy to przy tym samym dojeździe, więc taniej niż osobno.</p>
+      <div class="covers" id="dodatki" aria-labelledby="h-dodatki"></div>
+    </section>
+  </div>
+
+  <section class="final glass" id="wycena" aria-label="Wycena i zapytanie">
+    <div class="price" aria-live="polite">
+      <div style="display:grid;gap:6px">
+        <span class="total-label" id="totalLabel">Twoja wycena (brutto)</span>
+        <span class="total" id="total">0 zł</span>
+      </div>
+      <label class="check-row netto-row" for="netto"><input type="checkbox" id="netto"><span>Pokaż ceny netto (bez VAT), np. dla firm</span></label>
+      <ul class="lines" id="lines"></ul>
+      <p class="note" id="priceNote">Cena brutto, orientacyjna. Ostateczną kwotę potwierdzamy telefonicznie po oględzinach zdjęć lub dachu.</p>
+      <div class="akcje-wyceny">
+        <button class="btn-ghost" type="button" id="kopiujWycene">Kopiuj wycenę</button>
+        <button class="btn-ghost" type="button" id="pobierzWycene" hidden>Pobierz wycenę (plik)</button>
+        <button class="btn-ghost" type="button" id="drukujWycene" hidden>Drukuj / zapisz PDF</button>
+      </div>
+      <p class="hint" id="akcjeStatus" aria-live="polite"></p>
+      <div class="cennik-box">
+        <h3>Cennik usług</h3>
+        <ul class="cennik" id="cennik"></ul>
+      </div>
+    </div>
+
+    <form id="form" novalidate>
+      <h3 class="form-title">Wyślij zapytanie</h3>
+      <p class="hint">Wycena z kalkulatora dołączy się sama. Oddzwonimy, żeby ustalić termin.</p>
+      <div class="field">
+        <label for="imie">Imię i nazwisko</label>
+        <input id="imie" name="imie" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="telefon">Telefon</label>
+        <input id="telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel" required>
+      </div>
+      <div class="field">
+        <label for="miejscowosc">Miejscowość i adres</label>
+        <input id="miejscowosc" name="miejscowosc" autocomplete="street-address" required>
+      </div>
+      <div class="field">
+        <label for="kodPocztowy">Kod pocztowy (opcjonalnie)</label>
+        <input id="kodPocztowy" name="kodPocztowy" autocomplete="postal-code" inputmode="numeric" placeholder="00-000" maxlength="6">
+      </div>
+      <div class="field">
+        <label for="email">E-mail (opcjonalnie)</label>
+        <input id="email" name="email" type="email" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="uwagi">Uwagi (opcjonalnie)</label>
+        <textarea id="uwagi" name="uwagi" placeholder="np. grubość śniegu, sople, dostęp do dachu"></textarea>
+      </div>
+      <button class="btn" type="submit" id="send">Wyślij zapytanie z wyceną</button>
+      <p class="status" id="status" hidden></p>
+    </form>
+  </section>
+
+
+  <section class="info glass" id="atutySekcja" aria-labelledby="h-atuty" hidden>
+    <h2 id="h-atuty">Dlaczego warto nam zaufać</h2>
+    <ul class="atuty" id="atuty"></ul>
+  </section>
+
+  <section class="info glass" id="realizacjeSekcja" aria-labelledby="h-realizacje" hidden>
+    <h2 id="h-realizacje">Nasze realizacje</h2>
+    <div class="galeria" id="realizacje"></div>
+  </section>
+
+  <section class="info glass" id="opinieSekcja" aria-labelledby="h-opinie" hidden>
+    <h2 id="h-opinie">Opinie klientów</h2>
+    <div class="opinie" id="opinie"></div>
+  </section>
+
+  <section class="info glass faq" aria-labelledby="h-faq">
+    <h2 id="h-faq">Najczęstsze pytania</h2>
+    <div id="faq"></div>
+  </section>
+
+  <section class="info glass" id="kontaktSekcja" aria-labelledby="h-kontakt" hidden>
+    <h2 id="h-kontakt">Kontakt</h2>
+    <div class="kontakt-wiersz" id="kontakt"></div>
+  </section>
+
+  <section class="owner glass" id="owner" hidden aria-labelledby="h-owner">
+    <h2 id="h-owner">Zapytania od klientów</h2>
+    <p class="hint">Ten panel widzi tylko właściciel strony. Nowe zapytania pojawiają się tu same, bez odświeżania.</p>
+    <div class="uwaga-wlasciciel" id="uzupelnij" hidden></div>
+    <div class="owner-tools">
+      <button class="btn btn-small" type="button" id="testBtn">Wyślij zapytanie testowe</button>
+      <span class="hint" id="testStatus" aria-live="polite"></span>
+    </div>
+    <ul id="ownerList"></ul>
+  </section>
+</div>
+
+<div class="panel-strefa" id="panelStrefa" aria-hidden="true"></div>
+<aside class="panel-ust" id="panelUst" aria-label="Twoje ustawienia">
+  <button class="panel-uchwyt" id="panelUchwyt" type="button" aria-expanded="false" aria-controls="panelLista">Twoje ustawienia</button>
+  <nav class="panel-lista" id="panelLista" aria-label="Twoje ustawienia — kliknij, żeby przejść do pola"></nav>
+</aside>
+
+<div class="bottom-bar" id="bar">
+  <div class="bar-in">
+    <div class="bar-cena">
+      <span class="l">Szacunkowa cena</span>
+      <span class="t" id="totalBar">0 zł</span>
+    </div>
+    <span class="bar-przyciski">
+      <a class="btn btn-tel" id="barTel" hidden></a>
+      <a class="btn" href="#wycena">Zobacz wycenę</a>
+    </span>
+  </div>
+</div>
+
+<script>
+/* ===== USTAWIENIA FIRMY — tu właściciel zmienia ceny ===== */
+const CONFIG = {
+  nazwaFirmy: "Odśnieżanie dachów",
+  // Ceny i zakresy osobno dla domu i dla hali / sklepu
+  obiekty: {
+    dom: {
+      nazwa: "Dom",
+      stawkaZaM2: 6,            // zł za 1 m² odśnieżania (dach płaski, papa)
+      wywozZaM3: 10,            // zł za 1 m³ śniegu do wywozu
+      minimalneZlecenie: 400,   // zł
+      metrazMin: 20, metrazMax: 2000, metrazKrok: 10, metrazStart: 150,
+      katMax: 60, katStart: 25,
+      ksztaltStart: "dwuspadowy", pokrycieStart: "blachod",
+      wydajnoscDzienna: 400,    // m² dachu dziennie
+      wysokoscStart: 6,
+      pvZaM2: 6,               // zł za 1 m² paneli fotowoltaicznych (ręczne, ostrożne odśnieżanie)
+      pvMax: 80, pvKrok: 1, pvStart: 20
+    },
+    hala: {
+      nazwa: "Hala, sklep, magazyn",
+      stawkaZaM2: 3.5,          // duża powierzchnia = niższa stawka za m²
+      wywozZaM3: 7,
+      minimalneZlecenie: 1500,
+      metrazMin: 200, metrazMax: 20000, metrazKrok: 100, metrazStart: 3000,
+      katMax: 30, katStart: 5,
+      ksztaltStart: "plaskiH", pokrycieStart: "membrana",
+      wydajnoscDzienna: 2500,
+      wysokoscStart: 10,
+      pvZaM2: 4,
+      pvMax: 3000, pvKrok: 10, pvStart: 400,
+      rabaty: [ { od: 5000, proc: 10 }, { od: 10000, proc: 15 } ],  // rabat za dużą powierzchnię
+      dodatekNoc: 0.2           // +20% za pracę nocą lub poza godzinami otwarcia
+    }
+  },
+  darmowyDojazdKm: 100,       // do tylu km dojazd gratis
+  stawkaZaKm: 2.5,            // zł za każdy km powyżej limitu
+  // Na własnej stronie: adres formularza np. z Formspree (https://formspree.io/f/xxxx).
+  // Puste = zapytania zapisują się w panelu właściciela (podgląd na claude.ai).
+  formEndpoint: "",
+  // Kąt dachu → mnożnik trudności (stromy dach = więcej zabezpieczeń, alpinista)
+  spadki: [
+    { do: 10, nazwa: "Dach płaski",    mnoznik: 1.0 },
+    { do: 25, nazwa: "Niski spadek",   mnoznik: 1.15 },
+    { do: 40, nazwa: "Średni spadek",  mnoznik: 1.35 },
+    { do: 60, nazwa: "Dach stromy",    mnoznik: 1.7 }
+  ],
+  vat: 23,                    // stawka VAT w %, ceny w kalkulatorze są brutto
+  // Śnieg: grubość podnosi cenę powyżej 20 cm (przy 100 cm ok. ×1,8)
+  grubosc: { bazaCm: 20, dodatekNa100cm: 1.0 },
+  rodzajeSniegu: [
+    { id: "puszysty", nazwa: "Świeży puch",     opis: "ok. 100 kg/m³", gestosc: 100, mnoznik: 1.0 },
+    { id: "mokry",    nazwa: "Mokry, ciężki",   opis: "ok. 300 kg/m³", gestosc: 300, mnoznik: 1.2 },
+    { id: "lod",      nazwa: "Ubity, z lodem",  opis: "ok. 500 kg/m³", gestosc: 500, mnoznik: 1.4 }
+  ],
+  // Kształt dachu a śnieg: w koszach i przy attykach tworzą się worki śnieżne (obciążenie lokalnie większe)
+  wspolczynnikKsztaltu: { wielospadowy: 1.6, szedowy: 1.6, wielonawowy: 1.6, plaskiH: 1.3, mansardowy: 1.1 },
+  // Progi obciążenia dachu śniegiem (kg na m²) do ostrzeżeń
+  obciazenie: { uwaga: 70, alarm: 120 },
+  // Termin wykonania: dopłata w % do pracy na dachu
+  terminy: [
+    { id: "standard", nazwa: "Standardowo", opis: "do 7 dni",         proc: 0 },
+    { id: "szybko",   nazwa: "Szybko",      opis: "do 48 godzin",     proc: 15 },
+    { id: "pilne",    nazwa: "Pilnie",      opis: "dziś lub w 24 h",  proc: 35 }
+  ],
+  abonamentRabat: 10,         // % zniżki za każde odśnieżanie przy umowie na sezon
+  // Usługi dodatkowe: cena osobno dla domu i dla hali
+  dodatki: [
+    { id: "sople",    nazwa: "Usuwanie sopli i nawisów", opis: "z okapów i krawędzi",       cena: { dom: 150, hala: 400 } },
+    { id: "rynny",    nazwa: "Udrażnianie rynien",       opis: "rynny i rury spustowe",     cena: { dom: 200, hala: 600 } },
+    { id: "podjazd",  nazwa: "Odśnieżenie podjazdu",     opis: "podjazd, chodnik, parking", cena: { dom: 150, hala: 800 } },
+    { id: "plotki",   nazwa: "Płotki śniegowe",          opis: "montaż, cena od",           cena: { dom: 600, hala: 2500 } },
+    { id: "kable",    nazwa: "Kable grzewcze",           opis: "w rynnach, montaż od",      cena: { dom: 900, hala: 3000 } },
+    { id: "przeglad", nazwa: "Przegląd dachu",           opis: "po odśnieżeniu, z raportem", cena: { dom: 200, hala: 500 } }
+  ],
+  // ===== Dane firmy na stronie (uzupełnij!) =====
+  kontakt: {
+    telefon: "",              // np. "+48 600 000 000" — pojawi się przycisk „Zadzwoń”
+    email: "",                // np. "biuro@twojafirma.pl"
+    godziny: "",              // np. "pon.–sob. 7:00–20:00, przy dużych opadach całą dobę"
+    obszar: ""                // np. "Kraków i okolice do 150 km"
+  },
+  // Atuty firmy — zostaw tylko te, które są prawdziwe
+  atuty: [
+    "Ubezpieczenie OC w trakcie prac",
+    "Uprawnienia do pracy na wysokości",
+    "Faktura VAT dla firm i osób prywatnych",
+    "Asekuracja i sprzęt z atestami",
+    "Bezpieczne odśnieżanie fotowoltaiki"
+  ],
+  // Zdjęcia realizacji (pliki obok index.html)
+  realizacje: [
+    { zdjecie: "hala-odsniezanie.jpg", opis: "Odśnieżanie płaskiego dachu hali handlowej" }
+  ],
+  // Opinie prawdziwych klientów — wpisz je tutaj, np. { tekst: "Szybko i solidnie!", autor: "Pan Jan, Kraków", ocena: 5 }
+  opinie: [],
+  // Najczęstsze pytania
+  faq: [
+    { q: "Czy odśnieżanie uszkodzi pokrycie dachu?", a: "Pracujemy plastikowymi łopatami i szczotkami. Na dachówce i blachodachówce zostawiamy cienką warstwę śniegu, żeby nie porysować ani nie pęknąć pokrycia." },
+    { q: "Co z panelami fotowoltaicznymi?", a: "Panele odśnieżamy ręcznie miękkimi szczotkami i ściągaczkami, bez skrobania i bez ostrych narzędzi." },
+    { q: "Kiedy trzeba odśnieżyć dach?", a: "Gdy leży na nim gruba warstwa śniegu (orientacyjnie od 30 cm), gdy śnieg jest mokry i ciężki, a także gdy nad wejściami i chodnikami tworzą się sople i nawisy." },
+    { q: "Ile trwa odśnieżanie?", a: "AUTO" },
+    { q: "Czy cena z kalkulatora jest ostateczna?", a: "To orientacyjna wycena. Ostateczną cenę potwierdzamy telefonicznie po zdjęciach lub oględzinach dachu." },
+    { q: "Czy wywozicie śnieg z posesji?", a: "Tak. Koszt wywozu zależy od ilości śniegu w metrach sześciennych, kalkulator liczy go automatycznie." }
+  ],
+  // Fotowoltaika: powierzchnia i moc jednego panelu
+  panelM2: 1.8, panelKWp: 0.4,
+  // Sprzęt specjalistyczny: cena za dzień pracy
+  sprzet: [
+    { id: "zwyzka",    nazwa: "Zwyżka (podnośnik koszowy)", opis: "wysokie budynki, okapy, sople", cenaDzien: 700 },
+    { id: "nozycowy",  nazwa: "Podnośnik nożycowy",         opis: "wejście na dach hali",          cenaDzien: 500 },
+    { id: "liny",      nazwa: "Alpiniści (praca na linach)", opis: "strome i bardzo wysokie dachy", cenaDzien: 600 },
+    { id: "dmuchawa",  nazwa: "Odśnieżarka dachowa",        opis: "duże płaskie dachy",            cenaDzien: 350 },
+    { id: "parownica", nazwa: "Parownica do lodu",          opis: "lód, sople, zatory w rynnach",  cenaDzien: 300 },
+    { id: "ladowarka", nazwa: "Ładowarka",                  opis: "załadunek śniegu",              cenaDzien: 800 },
+    { id: "wywrotka",  nazwa: "Wywrotka",                   opis: "wywóz śniegu z posesji",        cenaDzien: 900 }
+  ],
+  // Zabezpieczenie terenu: cena jednorazowa + cena za dzień
+  zabezpieczenia: [
+    { id: "brak",       nazwa: "Bez zabezpieczenia",            opis: "teren prywatny, bez przechodniów", cena: 0,    cenaDzien: 0 },
+    { id: "tasma",      nazwa: "Taśma i znaki ostrzegawcze",    opis: "posesja, mały ruch",               cena: 150,  cenaDzien: 0 },
+    { id: "obserwator", nazwa: "Wygrodzenie + osoba asekurująca", opis: "chodnik, wejście do sklepu",     cena: 200,  cenaDzien: 450 },
+    { id: "pas",        nazwa: "Zajęcie chodnika lub pasa drogowego", opis: "projekt ruchu i zgody urzędu", cena: 1200, cenaDzien: 250 }
+  ],
+  // Kształty dachu → mnożnik pracochłonności
+  ksztalty: [
+    { obiekt: "dom", id: "jednospadowy",  nazwa: "Jednospadowy",   opis: "jedna połać",          mnoznik: 0.95 },
+    { obiekt: "dom", id: "dwuspadowy",    nazwa: "Dwuspadowy",     opis: "dwie połacie",         mnoznik: 1.0 },
+    { obiekt: "dom", id: "czterospadowy", nazwa: "Czterospadowy",  opis: "kopertowy, 4 połacie", mnoznik: 1.1 },
+    { obiekt: "dom", id: "namiotowy",     nazwa: "Namiotowy",      opis: "piramida",             mnoznik: 1.1 },
+    { obiekt: "dom", id: "mansardowy",    nazwa: "Mansardowy",     opis: "łamany",               mnoznik: 1.25 },
+    { obiekt: "dom", id: "wielospadowy",  nazwa: "Wielospadowy",   opis: "kosze, lukarny",       mnoznik: 1.3 },
+    { obiekt: "dom", id: "lukowy",        nazwa: "Łukowy",         opis: "zaokrąglony",          mnoznik: 1.15 },
+    { obiekt: "dom", id: "inny",          nazwa: "Inny kształt",   opis: "opiszesz poniżej",     mnoznik: 1.2 },
+    { obiekt: "hala", id: "plaskiH",     nazwa: "Płaski (stropodach)", opis: "z attyką, spadek do 10°", mnoznik: 1.0 },
+    { obiekt: "hala", id: "dwuspadowyH", nazwa: "Dwuspadowy",          opis: "hala stalowa",            mnoznik: 1.05 },
+    { obiekt: "hala", id: "lukowyH",     nazwa: "Łukowy",              opis: "hala łukowa",             mnoznik: 1.15 },
+    { obiekt: "hala", id: "szedowy",     nazwa: "Szedowy",             opis: "piłokształtny, świetliki", mnoznik: 1.35 },
+    { obiekt: "hala", id: "wielonawowy", nazwa: "Wielonawowy",         opis: "kilka naw, kosze",        mnoznik: 1.25 },
+    { obiekt: "hala", id: "innyH",       nazwa: "Inny kształt",        opis: "opiszesz poniżej",        mnoznik: 1.2 }
+  ],
+  // Pokrycia: od–do = kąty, przy których takie pokrycie się stosuje
+  pokrycia: [
+    { id: "papa",     nazwa: "Papa termozgrzewalna",     od: 0,  do: 20, mnoznik: 1.0 },
+    { id: "membrana", nazwa: "Membrana EPDM / PVC",      od: 0,  do: 15, mnoznik: 1.15 },
+    { id: "trapez",   nazwa: "Blacha trapezowa",         od: 4,  do: 60, mnoznik: 1.0 },
+    { id: "rabek",    nazwa: "Blacha na rąbek stojący",  od: 3,  do: 60, mnoznik: 1.1 },
+    { id: "blachod",  nazwa: "Blachodachówka",           od: 9,  do: 60, mnoznik: 1.1, obiekty: ["dom"] },
+    { id: "gont",     nazwa: "Gont bitumiczny",          od: 12, do: 60, mnoznik: 1.2, obiekty: ["dom"] },
+    { id: "dachowka", nazwa: "Dachówka ceramiczna / betonowa", od: 20, do: 60, mnoznik: 1.3, obiekty: ["dom"] },
+    { id: "plyta",    nazwa: "Płyta warstwowa",          od: 3,  do: 30, mnoznik: 1.05, obiekty: ["hala"] },
+    { id: "inne",     nazwa: "Inne pokrycie",            od: 0,  do: 60, mnoznik: 1.2 }
+  ]
+};
+/* ========================================================= */
+
+// Ikony pokryć (proste rysunki SVG)
+const IKONY = {
+  papa:     '<rect x="3" y="10" width="30" height="13" rx="1"/><path d="M3 16.5h30"/><circle cx="39" cy="16.5" r="6"/><circle cx="39" cy="16.5" r="2"/>',
+  membrana: '<rect x="3" y="8" width="42" height="17" rx="2"/><path d="M17 8v17M31 8v17" stroke-dasharray="2 3"/>',
+  trapez:   '<path d="M2 22h5l3-10h6l3 10h6l3-10h6l3 10h7"/>',
+  rabek:    '<path d="M2 24h44"/><path d="M9 24V11h3v2M21 24V11h3v2M33 24V11h3v2"/>',
+  blachod:  '<path d="M3 13q5.5 6 11 0t11 0t11 0t9 0"/><path d="M3 23q5.5 6 11 0t11 0t11 0t9 0"/><path d="M3 13v10"/>',
+  gont:     '<path d="M3 8h42M3 16h42M3 24h42M13 8v8M25 8v8M37 8v8M7 16v8M19 16v8M31 16v8M43 16v8"/>',
+  dachowka: '<path d="M4 12a5 5 0 0 0 10 0a5 5 0 0 0 10 0a5 5 0 0 0 10 0a5 5 0 0 0 10 0M4 22a5 5 0 0 0 10 0a5 5 0 0 0 10 0a5 5 0 0 0 10 0a5 5 0 0 0 10 0"/>',
+  plyta:    '<rect x="3" y="9" width="42" height="14" rx="1"/><path d="M3 13h42M10 9v4M17 9v4M24 9v4M31 9v4M38 9v4"/>',
+  inne:     '<path d="M6 26L24 9l18 17"/><path d="M20.5 16a3.5 3.5 0 1 1 4.6 3.3c-.7.3-1.1.9-1.1 1.7v.6"/><circle cx="24" cy="25.5" r=".8"/>'
+};
+
+// Ikony sprzętu i zabezpieczeń
+const IKONY_SPRZET = {
+  zwyzka:    '<path d="M3 25h22v-7h7l5 5v2h-3"/><circle cx="9" cy="26" r="2.5"/><circle cx="31" cy="26" r="2.5"/><path d="M12 18L30 7"/><rect x="29" y="2" width="11" height="6" rx="1"/>',
+  nozycowy:  '<rect x="9" y="3" width="30" height="5" rx="1"/><path d="M13 8l22 12M35 8L13 20"/><rect x="9" y="20" width="30" height="5"/><circle cx="14" cy="27" r="2"/><circle cx="34" cy="27" r="2"/>',
+  liny:      '<path d="M30 1v13"/><circle cx="30" cy="16" r="2.5"/><path d="M30 18.5v6M30 21l-5 2M30 21l5-2M30 24.5l-3 5M30 24.5l4 3"/><path d="M2 31L46 9"/>',
+  dmuchawa:  '<rect x="14" y="14" width="18" height="10" rx="2"/><path d="M32 17h7v7h-7M14 16L6 6M18 14L13 6"/><circle cx="18" cy="27" r="2.5"/><circle cx="28" cy="27" r="2.5"/><path d="M38 12q3-3 6-2M40 8q2-3 5-3"/>',
+  parownica: '<rect x="6" y="16" width="16" height="12" rx="2"/><path d="M22 20h8l6-6"/><path d="M10 13q-2-3 0-6M15 13q-2-3 0-6M20 13q-2-3 0-6"/><path d="M38 18l2 10l2-10z"/><path d="M34 18h12"/>',
+  ladowarka: '<path d="M8 24V13h11l3 6h8v5"/><circle cx="13" cy="25" r="3.5"/><circle cx="28" cy="25" r="3.5"/><path d="M30 17l7-4l7 7h-9"/>',
+  wywrotka:  '<path d="M3 24V12h21l4 12"/><path d="M28 24V15h8l6 6v3"/><circle cx="9" cy="26" r="2.5"/><circle cx="35" cy="26" r="2.5"/><path d="M4 9l20-5"/>',
+  brak:      '<circle cx="24" cy="16" r="11"/><path d="M18 16l4 4l8-8"/>',
+  tasma:     '<path d="M7 29V7M41 29V7"/><path d="M7 11h34v7H7z"/><path d="M13 11l-4 7M21 11l-4 7M29 11l-4 7M37 11l-4 7"/>',
+  obserwator:'<circle cx="14" cy="7" r="3"/><path d="M14 10v10M14 13l-5 4M14 13l5 4M14 20l-3 9M14 20l3 9"/><path d="M34 29V13"/><path d="M27 13h14l-7-10z"/><path d="M34 7v3"/>',
+  pas:       '<path d="M17 28L23 5l6 23z"/><path d="M19.4 19h7.2M21 13h4"/><path d="M3 29h42"/><path d="M34 29l3-6h6"/>'
+};
+
+// Ikony śniegu, terminów i usług dodatkowych
+const IKONY_EXTRA = {
+  puszysty: '<path d="M24 3v26M12.7 9.5l22.6 13M12.7 22.5l22.6-13M24 3l-3 3M24 3l3 3M24 29l-3-3M24 29l3-3"/>',
+  mokry:    '<path d="M15 5v18M7.2 9.5l15.6 9M7.2 18.5l15.6-9"/><path d="M36 9c-4 6-6.5 9-6.5 12.5a6.5 6.5 0 0 0 13 0C42.5 18 40 15 36 9z"/>',
+  lod:      '<path d="M3 6h42"/><path d="M8 6l3 17l3-17M18 6l2.5 11l2.5-11M28 6l3 21l3-21M38 6l2 9l2-9"/>',
+  standard: '<rect x="8" y="6" width="32" height="24" rx="2"/><path d="M8 13h32M15 3v6M33 3v6M14 19h4M22 19h4M30 19h4M14 24h4M22 24h4"/>',
+  szybko:   '<circle cx="26" cy="17" r="12"/><path d="M26 10v7l5 3"/><path d="M3 12h7M1 17h7M3 22h7"/>',
+  pilne:    '<path d="M27 2L13 19h9l-3 12l15-18h-9z"/>',
+  sople:    '<path d="M4 6h40v4H4z"/><path d="M9 10l2 12l2-12M17 10l1.5 8l1.5-8M25 10l2 16l2-16M33 10l1.5 9l1.5-9M40 10l1.5 6l1.5-6"/>',
+  rynny:    '<path d="M3 7h34q4 0 4 4v19h-5V13H3z"/><path d="M12 18l-1 3M20 19l-1 3M28 18l-1 3"/>',
+  podjazd:  '<path d="M6 24l4-9h22l5 9v4H6z"/><circle cx="13" cy="28" r="2.5"/><circle cx="31" cy="28" r="2.5"/><path d="M12 15l3-6h14l3 6"/><path d="M41 29q1-9 5-10"/>',
+  plotki:   '<path d="M3 27L45 9"/><path d="M8 25V18M16 21.5V14.5M24 18V11M32 14.5V7.5M40 11V4"/><path d="M8 20L40 6M8 23L40 9"/>',
+  kable:    '<path d="M4 8h40"/><path d="M6 12l5 6l5-6l5 6l5-6l5 6l5-6l5 6"/><path d="M24 31c-3-2-4-4-2-7c1 2 2 2 2 0c2 2 3 5 0 7z"/>',
+  przeglad: '<path d="M3 21L18 9l15 12"/><path d="M7 21v8h22v-8"/><circle cx="35" cy="20" r="7"/><path d="M40 25l6 6"/>'
+};
+
+// Ikony kształtów dachu (sylwetki domu)
+const IKONY_KSZTALT = {
+  jednospadowy:  '<path d="M8 29V17M40 29V9M8 29H40M4 18L44 8"/><rect x="20" y="21" width="7" height="8"/>',
+  dwuspadowy:    '<path d="M8 29V17M40 29V17M8 29H40M3 18L24 5L45 18"/><rect x="20" y="21" width="7" height="8"/>',
+  czterospadowy: '<path d="M8 29V19M40 29V19M8 29H40M3 20L14 9H34L45 20Z"/><rect x="20" y="22" width="7" height="7"/>',
+  namiotowy:     '<path d="M8 29V19M40 29V19M8 29H40M3 20L24 5L45 20ZM24 5L18 20M24 5L30 20"/>',
+  mansardowy:    '<path d="M8 29V19M40 29V19M8 29H40M5 20L10 10L24 5L38 10L43 20"/><rect x="20" y="22" width="7" height="7"/>',
+  wielospadowy:  '<path d="M6 29V19M42 29V19M6 29H42M3 20L12 9H36L45 20ZM16 20L24 12L32 20"/>',
+  lukowy:        '<path d="M8 29V17M40 29V17M8 29H40M4 18Q24 -2 44 18"/><rect x="20" y="21" width="7" height="8"/>',
+  plaskiH:       '<path d="M2 29V13H46V29M2 29H46M1 13H47"/><path d="M7 29V21H17V29M31 29V21H41V29"/>',
+  dwuspadowyH:   '<path d="M3 29V16M45 29V16M3 29H45M1 17L24 9L47 17"/><path d="M8 29V22H17V29M31 29V22H40V29"/>',
+  lukowyH:       '<path d="M3 29V17M45 29V17M3 29H45M2 18Q24 2 46 18"/><path d="M8 29V22H17V29M31 29V22H40V29"/>',
+  szedowy:       '<path d="M3 29V18M45 29V18M3 29H45M3 18L12 10V18L21 10V18L30 10V18L39 10V18L45 13"/>',
+  wielonawowy:   '<path d="M3 29V18M45 29V18M3 29H45M3 18L8.5 11L14 18L19.5 11L25 18L30.5 11L36 18L41.5 11L45 16"/>',
+  innyH:         '<path d="M6 27L24 10l18 17"/><path d="M20.5 17a3.5 3.5 0 1 1 4.6 3.3c-.7.3-1.1.9-1.1 1.7v.6"/><circle cx="24" cy="26.5" r=".8"/>',
+  inny:          '<path d="M6 27L24 10l18 17"/><path d="M20.5 17a3.5 3.5 0 1 1 4.6 3.3c-.7.3-1.1.9-1.1 1.7v.6"/><circle cx="24" cy="26.5" r=".8"/>'
+};
+
+const $ = (id) => document.getElementById(id);
+// Spadek dachu w procentach = tangens kąta × 100 (np. 45° = 100%)
+const proc = (kat) => Math.round(Math.tan(kat * Math.PI / 180) * 100);
+const zl = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 });
+const zl2 = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 2 });
+
+$("firma").textContent = CONFIG.nazwaFirmy;
+let obiekt = "dom";                 // "dom" albo "hala"
+const OB = () => CONFIG.obiekty[obiekt];
+
+// Cennik usług na dole (zależy od rodzaju obiektu)
+function renderCennik() {
+  const ob = OB();
+  const maxKsztalt = Math.max(...CONFIG.ksztalty.filter((k) => k.obiekt === obiekt).map((k) => k.mnoznik));
+  const wiersze = [
+    ["Odśnieżanie dachu", `od ${zl2.format(ob.stawkaZaM2)} / m²`],
+    ["Dopłata za stromy dach", `do ×${CONFIG.spadki.find((sp) => ob.katMax <= sp.do).mnoznik.toLocaleString("pl-PL")}`],
+    ["Dopłata za złożony kształt", `do ×${maxKsztalt.toLocaleString("pl-PL")}`],
+    ["Gruby śnieg (powyżej 20 cm)", `do ×${(1 + (100 - CONFIG.grubosc.bazaCm) / 100 * CONFIG.grubosc.dodatekNa100cm).toLocaleString("pl-PL")}`],
+    ["Mokry / ubity śnieg z lodem", CONFIG.rodzajeSniegu.filter((r) => r.mnoznik > 1).map((r) => "×" + r.mnoznik.toLocaleString("pl-PL")).join(" / ")],
+    ["Wywóz śniegu", `${zl2.format(ob.wywozZaM3)} / m³`]
+  ];
+  CONFIG.terminy.filter((t) => t.proc).forEach((t) => wiersze.push([`Termin: ${t.nazwa.toLowerCase()} (${t.opis})`, `+${t.proc}%`]));
+  wiersze.push(["Abonament na sezon", `−${CONFIG.abonamentRabat}% za odśnieżanie`]);
+  CONFIG.dodatki.forEach((d) => wiersze.push([d.nazwa, (/od$/.test(d.opis) ? "od " : "") + zl.format(d.cena[obiekt])]));
+  if (ob.rabaty) ob.rabaty.forEach((r) => wiersze.push([`Rabat od ${r.od.toLocaleString("pl-PL")} m²`, `−${r.proc}%`]));
+  if (ob.dodatekNoc) wiersze.push(["Praca nocą / poza godzinami", `+${Math.round(ob.dodatekNoc * 100)}%`]);
+  wiersze.push(["Odśnieżanie paneli fotowoltaicznych", `${zl2.format(ob.pvZaM2)} / m² paneli`]);
+  CONFIG.sprzet.forEach((sp) => wiersze.push([sp.nazwa, `${zl.format(sp.cenaDzien)} / dzień`]));
+  CONFIG.zabezpieczenia.filter((z) => z.id !== "brak").forEach((z) => wiersze.push([
+    "Zabezpieczenie: " + z.nazwa.toLowerCase(),
+    [z.cena ? zl.format(z.cena) : "", z.cenaDzien ? `${zl.format(z.cenaDzien)} / dzień` : ""].filter(Boolean).join(" + ")
+  ]));
+  wiersze.push(
+    ["Dojazd do " + CONFIG.darmowyDojazdKm + " km", "gratis"],
+    ["Każdy km powyżej", `${zl2.format(CONFIG.stawkaZaKm)} / km`],
+    ["Minimalne zlecenie", zl.format(ob.minimalneZlecenie)]
+  );
+  $("cennik").textContent = "";
+  wiersze.forEach(([a, b]) => {
+    const li = document.createElement("li");
+    const x = document.createElement("span"), y = document.createElement("span");
+    x.textContent = a; y.textContent = b;
+    li.append(x, y);
+    $("cennik").appendChild(li);
+  });
+}
+
+let wybranyKsztalt = "dwuspadowy";
+CONFIG.ksztalty.forEach((k, i) => {
+  const div = document.createElement("div");
+  div.className = "cover";
+  div.style.setProperty("--tint", "var(--c" + (((i + 3) % 8) + 1) + ")");
+  div.dataset.obiekt = k.obiekt;
+  div.innerHTML = `<input type="radio" name="ksztalt" id="ks-${k.id}" value="${k.id}">
+    <label for="ks-${k.id}"><svg class="ico" viewBox="0 0 48 32" aria-hidden="true">${IKONY_KSZTALT[k.id]}</svg><span class="name"></span><span class="range"></span></label>`;
+  div.querySelector(".name").textContent = k.nazwa;
+  div.querySelector(".range").textContent = k.opis;
+  div.querySelector("input").addEventListener("change", () => {
+    wybranyKsztalt = k.id;
+    przelicz();
+    if (k.id.startsWith("inny")) $("innyKsztalt").focus();
+  });
+  $("ksztalty").appendChild(div);
+});
+
+// Kafelki sprzętu (można zaznaczyć kilka)
+const wybranySprzet = new Set();
+CONFIG.sprzet.forEach((sp, i) => {
+  const div = document.createElement("div");
+  div.className = "cover";
+  div.style.setProperty("--tint", "var(--c" + (((i + 5) % 8) + 1) + ")");
+  div.innerHTML = `<input type="checkbox" id="sp-${sp.id}" value="${sp.id}">
+    <label for="sp-${sp.id}"><svg class="ico" viewBox="0 0 48 32" aria-hidden="true">${IKONY_SPRZET[sp.id]}</svg><span class="name"></span><span class="range"></span><span class="cena"></span><span class="tag-zal" hidden>Zalecane</span></label>`;
+  div.querySelector(".name").textContent = sp.nazwa;
+  div.querySelector(".range").textContent = sp.opis;
+  div.querySelector(".cena").textContent = `${zl.format(sp.cenaDzien)} / dzień`;
+  div.querySelector("input").addEventListener("change", (e) => {
+    if (e.target.checked) wybranySprzet.add(sp.id); else wybranySprzet.delete(sp.id);
+    przelicz();
+  });
+  $("sprzet").appendChild(div);
+});
+
+// Kafelki zabezpieczenia terenu (wybór jednego)
+let wybraneZabezp = "brak";
+CONFIG.zabezpieczenia.forEach((z, i) => {
+  const div = document.createElement("div");
+  div.className = "cover";
+  div.style.setProperty("--tint", "var(--c" + (((i + 1) % 8) + 1) + ")");
+  div.innerHTML = `<input type="radio" name="zabezp" id="zb-${z.id}" value="${z.id}">
+    <label for="zb-${z.id}"><svg class="ico" viewBox="0 0 48 32" aria-hidden="true">${IKONY_SPRZET[z.id]}</svg><span class="name"></span><span class="range"></span><span class="cena"></span><span class="tag-zal" hidden>Zalecane</span></label>`;
+  div.querySelector(".name").textContent = z.nazwa;
+  div.querySelector(".range").textContent = z.opis;
+  div.querySelector(".cena").textContent = z.cena === 0 && z.cenaDzien === 0 ? "0 zł"
+    : [z.cena ? zl.format(z.cena) : "", z.cenaDzien ? `${zl.format(z.cenaDzien)} / dzień` : ""].filter(Boolean).join(" + ");
+  div.querySelector("input").addEventListener("change", () => { wybraneZabezp = z.id; przelicz(); });
+  $("zabezpieczenia").appendChild(div);
+});
+
+let zalecanySprzet = [];
+let profilRysunku = null;
+// odcienie lodu (jak bloki kalkulatora) dla kart w panelu ustawień
+const ODCIENIE_LODU = ["212,242,250", "218,234,252", "214,225,241", "225,224,249", "208,238,231", "234,226,248"];   // linia dachu z rysunku przy suwaku kąta
+let ostatniePozycje = [];
+
+// Kafelki: rodzaj śniegu, termin, usługi dodatkowe
+function kafelek(kontener, typ, nazwaGrupy, id, nazwa, opis, i, onChange) {
+  const div = document.createElement("div");
+  div.className = "cover";
+  div.style.setProperty("--tint", "var(--c" + ((i % 8) + 1) + ")");
+  div.innerHTML = `<input type="${typ}" ${nazwaGrupy ? `name="${nazwaGrupy}"` : ""} id="${id}">
+    <label for="${id}"><svg class="ico" viewBox="0 0 48 32" aria-hidden="true"></svg><span class="name"></span><span class="range"></span><span class="cena"></span><span class="tag-zal" hidden>Zalecane</span></label>`;
+  div.querySelector(".name").textContent = nazwa;
+  div.querySelector(".range").textContent = opis;
+  div.querySelector("input").addEventListener("change", onChange);
+  $(kontener).appendChild(div);
+  return div;
+}
+let wybranySnieg = "mokry", wybranyTermin = "standard";
+const wybraneDodatki = new Set();
+CONFIG.rodzajeSniegu.forEach((r, i) => {
+  const d = kafelek("rodzajeSniegu", "radio", "snieg", "rs-" + r.id, r.nazwa, r.opis, i + 2, () => { wybranySnieg = r.id; przelicz(); });
+  d.querySelector(".ico").innerHTML = IKONY_EXTRA[r.id];
+  d.querySelector(".cena").textContent = r.mnoznik === 1 ? "bez dopłaty" : `×${r.mnoznik.toLocaleString("pl-PL")}`;
+});
+CONFIG.terminy.forEach((t, i) => {
+  const d = kafelek("terminy", "radio", "termin", "tm-" + t.id, t.nazwa, t.opis, i + 4, () => { wybranyTermin = t.id; przelicz(); });
+  d.querySelector(".ico").innerHTML = IKONY_EXTRA[t.id];
+  d.querySelector(".cena").textContent = t.proc ? `+${t.proc}%` : "bez dopłaty";
+});
+CONFIG.dodatki.forEach((dd, i) => {
+  const d = kafelek("dodatki", "checkbox", "", "dd-" + dd.id, dd.nazwa, dd.opis, i + 1, (e) => {
+    if (e.target.checked) wybraneDodatki.add(dd.id); else wybraneDodatki.delete(dd.id);
+    przelicz();
+  });
+  d.querySelector(".ico").innerHTML = IKONY_EXTRA[dd.id];
+});
+// preferowany dzień: najwcześniej dziś
+(() => { const t = new Date(); $("dataPref").min = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
+
+let pokazanePokrycie = null;
+let wybranePokrycie = "blachod";
+let ostatniaWycena = null;
+
+// Kafelki pokryć
+const coversEl = $("covers");
+CONFIG.pokrycia.forEach((p, i) => {
+  const div = document.createElement("div");
+  div.className = "cover";
+  div.style.setProperty("--tint", "var(--c" + ((i % 8) + 1) + ")");
+  div.dataset.obiekty = (p.obiekty || ["dom", "hala"]).join(" ");
+  div.innerHTML = `<input type="radio" name="pokrycie" id="pk-${p.id}" value="${p.id}">
+    <label for="pk-${p.id}"><svg class="ico" viewBox="0 0 48 32" aria-hidden="true">${IKONY[p.id] || IKONY.inne}</svg><span class="name"></span><span class="range"></span></label>`;
+  div.querySelector(".name").textContent = p.nazwa;
+  div.querySelector(".range").textContent = p.id === "inne" ? "dowolny kąt" : `${p.od}°–${p.do}°\n${proc(p.od)}%–${proc(p.do)}%`;
+  div.querySelector("input").addEventListener("change", () => {
+    wybranePokrycie = p.id;
+    $("switched").hidden = true;
+    przelicz();
+    if (p.id === "inne") $("innePokrycie").focus();
+  });
+  coversEl.appendChild(div);
+});
+
+// Pas paneli fotowoltaicznych leżący na dachu P między x1 a x2 (pomija odcinki ze świetlikami)
+function sciezkaPaneli(P, x1, x2, yOff, pomin = []) {
+  const f = (n) => n.toFixed(1), gr = 3.5;
+  let d = "", linie = "";
+  for (let k = 0; k < P.length - 1; k++) {
+    if (pomin.includes(k)) continue;
+    const [xa, ya] = P[k], [xb, yb] = P[k + 1];
+    if (xb - xa < 1) continue;
+    const lo = Math.max(xa, x1), hi = Math.min(xb, x2);
+    if (hi - lo < 3) continue;
+    const yAt = (x) => ya + (yb - ya) * (x - xa) / (xb - xa) - yOff;
+    d += `M${f(lo)} ${f(yAt(lo) - gr)}L${f(hi)} ${f(yAt(hi) - gr)}L${f(hi)} ${f(yAt(hi))}L${f(lo)} ${f(yAt(lo))}Z`;
+    for (let x = lo + 8; x < hi - 2; x += 8) linie += `M${f(x)} ${f(yAt(x) - gr)}V${f(yAt(x))}`;
+  }
+  return { d, linie };
+}
+
+function rysujDach(kat, ks) {
+  const rad = kat * Math.PI / 180, t = Math.tan(rad);
+  const cx = 120, y0 = 100;          // środek domu i górna krawędź ścian
+  const pol = 50, okap = 12;         // połowa szerokości domu i wysunięcie okapu
+  const gr = 6, sg = 3 + (+$("grubosc").value) / 100 * 12;   // grubość dachu i śniegu (rośnie z suwakiem)
+  const f = (n) => n.toFixed(1);
+  const L = cx - pol, P_ = cx + pol; // lewa i prawa ściana
+
+  // Linia dachu (od lewego do prawego okapu) dla każdego kształtu.
+  // sciana = true: pod dachem widać ścianę szczytową; false: widać zaśnieżoną połać dachu.
+  let P, sciana = true, arcI = 0;
+  if (ks === "jednospadowy") {
+    P = [[L - okap, y0 + okap * t], [P_ + 4, y0 - (2 * pol + 4) * t]];
+  } else if (ks === "czterospadowy" || ks === "wielospadowy") {
+    const yb = y0 + 3, r = 22, yk = yb - (pol + okap - r) * t;
+    P = [[L - okap, yb], [cx - r, yk], [cx + r, yk], [P_ + okap, yb]];
+    sciana = false;
+  } else if (ks === "namiotowy") {
+    const yb = y0 + 3;
+    P = [[L - okap, yb], [cx, yb - (pol + okap) * t], [P_ + okap, yb]];
+    sciana = false;
+  } else if (ks === "mansardowy") {
+    const yl = y0 - 30;                // załamanie dachu
+    P = [[L - 5, y0 + 6], [L + 10, yl], [cx, yl - (pol - 10) * t], [P_ - 10, yl], [P_ + 5, y0 + 6]];
+    arcI = 1;                          // kąt mierzony na górnej części dachu
+  } else if (ks === "lukowy") {
+    const hs = pol * t / 2;
+    P = [];
+    for (let i = 0; i <= 16; i++) {
+      const x = L - okap + i * (2 * (pol + okap) / 16);
+      P.push([x, y0 - hs * (1 - ((x - cx) / pol) ** 2)]);
+    }
+  } else {                             // dwuspadowy i inny
+    P = [[L - okap, y0 + okap * t], [cx, y0 - pol * t], [P_ + okap, y0 + okap * t]];
+  }
+  const pierwszy = P[0], ostatni = P[P.length - 1];
+  const yAt = (x) => {
+    for (let i = 0; i < P.length - 1; i++) {
+      const [x1, y1] = P[i], [x2, y2] = P[i + 1];
+      if (x >= x1 && x <= x2) return y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+    }
+    return x < pierwszy[0] ? pierwszy[1] : ostatni[1];
+  };
+  const pts = (arr, dy = 0) => arr.map(([x, y]) => `${f(x)},${f(y + dy)}`).join(" ");
+  const wstecz = (arr) => arr.slice().reverse();
+
+  // Ściana szczytowa albo zaśnieżona połać widoczna z przodu
+  const szczyt = $("szczyt"), cien = $("cienOkapu");
+  let gornaKrawedz = null;
+  if (sciana) {
+    gornaKrawedz = [[L, yAt(L)], ...P.filter(([x]) => x > L && x < P_), [P_, yAt(P_)]];
+    const wystaje = Math.min(...gornaKrawedz.map(([, y]) => y)) + gr < y0 - 1;
+    szczyt.setAttribute("points", wystaje ? `${L},${y0} ${pts(gornaKrawedz, gr)} ${P_},${y0}` : "");
+    szczyt.setAttribute("fill", "url(#deskiPion)");
+    szczyt.setAttribute("stroke", "#4A2E1E");
+    cien.setAttribute("points", `${pts(gornaKrawedz, gr)} ${pts(wstecz(gornaKrawedz), gr + 7)}`);
+  } else {
+    szczyt.setAttribute("points", `${pts(P)} ${f(ostatni[0])},${f(ostatni[1] + gr)} ${f(pierwszy[0])},${f(pierwszy[1] + gr)}`);
+    szczyt.setAttribute("fill", "url(#snieg)");
+    szczyt.setAttribute("stroke", "#BFD6EC");
+    const yb = pierwszy[1] + gr;
+    cien.setAttribute("points", `${L},${f(yb)} ${P_},${f(yb)} ${P_},${f(yb + 7)} ${L},${f(yb + 7)}`);
+  }
+
+  // Okrągłe okienko na strychu (tylko gdy jest ściana szczytowa i dość miejsca)
+  const okn = $("okienko");
+  const wysSzczytu = y0 - (yAt(cx) + gr);
+  if (sciana && ks !== "jednospadowy" && wysSzczytu > 18) {
+    const oy = y0 - wysSzczytu * 0.42, r = Math.min(7.5, wysSzczytu * 0.16);
+    for (const id of ["okienkoRama", "okienkoSzyba"]) { $(id).setAttribute("cx", cx); $(id).setAttribute("cy", f(oy)); }
+    $("okienkoRama").setAttribute("r", f(r + 1.6));
+    $("okienkoSzyba").setAttribute("r", f(r));
+    $("okienkoKrzyz").setAttribute("d", `M${cx} ${f(oy - r)}V${f(oy + r)}M${f(cx - r)} ${f(oy)}H${f(cx + r)}`);
+    okn.style.display = "";
+  } else okn.style.display = "none";
+
+  // Komin na prawej części dachu, z czapą śniegu i dymem
+  const kx = cx + 22;
+  const yk1 = yAt(kx), yk2 = yAt(kx + 13);
+  const kominGora = Math.min(yk1, yk2) - 22;
+  $("komin").setAttribute("y", f(kominGora));
+  $("komin").setAttribute("height", f(Math.max(yk1, yk2) - kominGora + 6));
+  $("kominCzapa").setAttribute("y", f(kominGora - 2));
+  $("kominSnieg").setAttribute("d", `M${kx - 3} ${f(kominGora - 1)}q1-5 6-5q3-2 6 0q5 0 5 5z`);
+  $("dym").setAttribute("transform", `translate(${kx + 6} ${f(kominGora - 9)})`);
+
+  // Dach z grubością i gruba czapa śniegu wystająca za okap
+  $("dach").setAttribute("points", `${pts(P)} ${pts(wstecz(P), gr)}`);
+  const S = P.map(([x, y]) => [x, y - sg]);
+  S[0] = [S[0][0] - 2, S[0][1] + 1];
+  S[S.length - 1] = [S[S.length - 1][0] + 2, S[S.length - 1][1] + 1];
+  $("sniegDach").setAttribute("points",
+    `${f(pierwszy[0] - 3)},${f(pierwszy[1] + 2)} ${pts(S)} ${f(ostatni[0] + 3)},${f(ostatni[1] + 2)} ${pts(wstecz(P))}`);
+
+  // Sople
+  let d = "";
+  const sopel = (x, y, dl) => { d += `M${f(x - 1.6)} ${f(y)}L${f(x)} ${f(y + dl)}L${f(x + 1.6)} ${f(y)}Z`; };
+  if (sciana) {
+    [[4, 7], [9, 4], [14, 9], [20, 5]].forEach(([o, dl]) => {
+      sopel(pierwszy[0] + o, yAt(pierwszy[0] + o) + gr, dl);
+      sopel(ostatni[0] - o, yAt(ostatni[0] - o) + gr, dl * 0.9);
+    });
+  } else {
+    const yb = pierwszy[1] + gr;
+    for (let x = pierwszy[0] + 5, i = 0; x < ostatni[0] - 3; x += 9, i++) sopel(x, yb, [4, 7, 3, 6, 5][i % 5]);
+  }
+  $("sople").setAttribute("d", d);
+
+  // Panele fotowoltaiczne na prawej połaci
+  const pvD = $("pv").checked ? sciezkaPaneli(P, cx + 8, ostatni[0] - 10, sg - 1) : { d: "", linie: "" };
+  $("pv").setAttribute("d", pvD.d);
+  $("pvLinie").setAttribute("d", pvD.linie);
+
+  // Lukarna na dachu wielospadowym
+  const luk = $("lukarna");
+  if (ks === "wielospadowy") {
+    const yb = pierwszy[1] + gr, hw = 20, szczytL = yb - hw * t - 6;
+    $("lukSciana").setAttribute("points", `${cx - hw + 2},${f(yb)} ${cx},${f(szczytL + 5)} ${cx + hw - 2},${f(yb)}`);
+    const lo = $("lukOkno");
+    lo.setAttribute("x", cx - 5); lo.setAttribute("y", f(yb - 11));
+    lo.style.display = yb - szczytL > 18 ? "" : "none";
+    const dl = `${cx - hw - 4},${f(yb + 4 * t)} ${cx},${f(szczytL)} ${cx + hw + 4},${f(yb + 4 * t)}`;
+    const ds = `${cx - hw - 4},${f(yb + 4 * t - 4)} ${cx},${f(szczytL - 4)} ${cx + hw + 4},${f(yb + 4 * t - 4)}`;
+    $("lukDach").setAttribute("points", dl);
+    $("lukSniegBrzeg").setAttribute("points", ds);
+    $("lukSnieg").setAttribute("points", ds);
+    luk.style.display = "";
+  } else luk.style.display = "none";
+
+  // zapamiętaj linię dachu dla wizualizacji obciążenia śniegiem
+  const ybL = pierwszy[1] + gr;
+  profilRysunku = { obiekt: "dom", P, gr, sg, L, R: P_, y0, yAt, doliny: [], attyka: false,
+    kosze: ks === "wielospadowy" ? [[cx - 22, ybL - 1], [cx + 22, ybL - 1]] : [] };
+
+  // Łuk kąta i pozioma linia odniesienia
+  const [ax0, ay0] = P[arcI], R = 26;
+  const ax = ax0 + R * Math.cos(rad), ay = ay0 - R * Math.sin(rad);
+  $("arc").setAttribute("d", kat === 0 ? "" : `M${f(ax0 + R)} ${f(ay0)} A${R} ${R} 0 0 0 ${f(ax)} ${f(ay)}`);
+  const poz = $("poziom");
+  poz.setAttribute("x1", f(ax0 - 14)); poz.setAttribute("x2", f(ax0 + R + 10));
+  poz.setAttribute("y1", f(ay0)); poz.setAttribute("y2", f(ay0));
+
+  // Wysoki dach: pomniejsz cały domek, żeby zmieścił się w ramce (kąty się nie zmieniają)
+  const najwyzej = Math.min(...P.map(([, y]) => y), kominGora - 30);
+  const k = Math.min(1, (156 - 26) / (156 - najwyzej));
+  $("domek").setAttribute("transform", k < 1 ? `translate(120 156) scale(${k.toFixed(3)}) translate(-120 -156)` : "");
+  $("angLbl").textContent = `${kat}° = ${proc(kat)}%`;
+}
+
+function rysujHale(kat, ks) {
+  const rad = kat * Math.PI / 180, t = Math.tan(rad);
+  const L = 20, R = 220, cx = 120, y0 = 112;   // ściany hali i ich górna krawędź
+  const gr = 5, sg = 2.5 + (+$("grubosc").value) / 100 * 10; // grubość dachu i śniegu
+  const f = (n) => n.toFixed(1);
+  // P = linia dachu od lewej do prawej; szklo = odcinki ze świetlikami; doliny = kosze, gdzie zbiera się śnieg
+  let P, szklo = [], doliny = [];
+  if (ks === "lukowyH") {
+    const hs = 100 * t / 2;
+    P = [];
+    for (let i = 0; i <= 20; i++) { const x = L - 6 + i * (212 / 20); P.push([x, y0 - hs * (1 - ((x - cx) / 100) ** 2)]); }
+  } else if (ks === "szedowy") {
+    P = [[L, y0]];
+    for (let i = 0; i < 5; i++) {
+      const x0 = L + i * 40;
+      P.push([x0 + 34, y0 - 34 * t]); szklo.push(P.length - 1);
+      P.push([x0 + 40, y0]);
+      if (i < 4) doliny.push(x0 + 40);
+    }
+  } else if (ks === "wielonawowy") {
+    P = [[L - 4, y0 + 4 * t]];
+    for (let i = 0; i < 4; i++) {
+      P.push([L + i * 50 + 25, y0 - 25 * t]);
+      if (i < 3) { P.push([L + (i + 1) * 50, y0]); doliny.push(L + (i + 1) * 50); }
+    }
+    P.push([R + 4, y0 + 4 * t]);
+  } else if (ks === "plaskiH") {
+    P = [[L - 2, y0 - 6], [R + 2, y0 - 6 - (R - L + 4) * t]];
+  } else {                                      // dwuspadowy i inny
+    P = [[L - 6, y0 + 6 * t], [cx, y0 - 100 * t], [R + 6, y0 + 6 * t]];
+  }
+  const yAt = (x) => {
+    for (let i = 0; i < P.length - 1; i++) {
+      const [x1, y1] = P[i], [x2, y2] = P[i + 1];
+      if (x >= x1 && x <= x2) return y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+    }
+    return x < P[0][0] ? P[0][1] : P[P.length - 1][1];
+  };
+  const pts = (arr, dy = 0) => arr.map(([x, y]) => `${f(x)},${f(y + dy)}`).join(" ");
+  const gora = [[L, yAt(L)], ...P.filter(([x]) => x > L && x < R), [R, yAt(R)]];
+
+  $("hSciana").setAttribute("points", `${L},150 ${pts(gora, gr)} ${R},150`);
+  $("hCien").setAttribute("points", `${pts(gora, gr)} ${pts(gora.slice().reverse(), gr + 6)}`);
+
+  // świetliki dachu szedowego, dach i śnieg (bez śniegu na pionowych szybach)
+  let szyby = "", dach = "", snieg = "";
+  for (let k = 0; k < P.length - 1; k++) {
+    const [x1, y1] = P[k], [x2, y2] = P[k + 1];
+    if (szklo.includes(k)) { szyby += `M${f(x1)} ${f(y1 + gr)}L${f(x2)} ${f(y2)}L${f(x1)} ${f(y2)}Z`; continue; }
+    dach += `M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}L${f(x2)} ${f(y2 + gr)}L${f(x1)} ${f(y1 + gr)}Z`;
+    const ax = x1 - (k === 0 ? 3 : 0), bx = x2 + (k === P.length - 2 ? 3 : 0);
+    snieg += `M${f(ax)} ${f(y1 - sg)}L${f(bx)} ${f(y2 - sg)}L${f(x2)} ${f(y2)}L${f(x1)} ${f(y1)}Z`;
+  }
+  $("hSzklo").setAttribute("d", szyby);
+  $("hDach").setAttribute("d", dach);
+  $("hSnieg").setAttribute("d", snieg);
+
+  // panele fotowoltaiczne na dachu hali
+  const pvH = $("pv").checked ? sciezkaPaneli(P, L + 28, R - 28, sg - 1, szklo) : { d: "", linie: "" };
+  $("hPv").setAttribute("d", pvH.d);
+  $("hPvLinie").setAttribute("d", pvH.linie);
+
+  // worki śnieżne w koszach (śnieg zsuwa się i zbiera w zagłębieniach)
+  let worki = "";
+  doliny.forEach((vx) => {
+    const wl = ks === "szedowy" ? 4 : 14, wr = 14;
+    const yl = yAt(vx - wl) - sg, yr = yAt(vx + wr) - sg;
+    worki += `M${f(vx - wl)} ${f(yl)}Q${f(vx)} ${f(Math.min(yl, yr) - 10)} ${f(vx + wr)} ${f(yr)}L${f(vx)} ${f(yAt(vx) - sg + 2)}Z`;
+  });
+  $("hWorki").setAttribute("d", worki);
+
+  // sople na skrajnych okapach
+  let d = "";
+  const sopel = (x, y, dl) => { d += `M${f(x - 1.6)} ${f(y)}L${f(x)} ${f(y + dl)}L${f(x + 1.6)} ${f(y)}Z`; };
+  if (ks !== "plaskiH") {
+    [[3, 6], [8, 4], [13, 8]].forEach(([o, dl]) => {
+      const xl = P[0][0] + o; sopel(xl, yAt(xl) + gr, dl);
+      if (!szklo.includes(P.length - 2)) { const xr = P[P.length - 1][0] - o; sopel(xr, yAt(xr) + gr, dl * 0.9); }
+    });
+  }
+  $("hSople").setAttribute("d", d);
+  $("hAttyka").style.display = ks === "plaskiH" ? "" : "none";
+
+  // zapamiętaj linię dachu dla wizualizacji obciążenia śniegiem
+  profilRysunku = { obiekt: "hala", P, gr, sg, L, R, y0, yAt, doliny, attyka: ks === "plaskiH", kosze: [] };
+
+  // łuk kąta przy lewym okapie
+  const [ax0, ay0] = P[0], Rr = 24;
+  $("hArc").setAttribute("d", kat === 0 ? "" : `M${f(ax0 + Rr)} ${f(ay0)} A${Rr} ${Rr} 0 0 0 ${f(ax0 + Rr * Math.cos(rad))} ${f(ay0 - Rr * Math.sin(rad))}`);
+  const poz = $("hPoziom");
+  poz.setAttribute("x1", f(ax0 - 10)); poz.setAttribute("x2", f(ax0 + Rr + 10));
+  poz.setAttribute("y1", f(ay0)); poz.setAttribute("y2", f(ay0));
+
+  // wysoki dach: pomniejsz rysunek, żeby się zmieścił
+  const najwyzej = Math.min(...P.map(([, y]) => y)) - sg - 6;
+  const k = Math.min(1, (156 - 26) / (156 - najwyzej));
+  $("hala").setAttribute("transform", k < 1 ? `translate(120 156) scale(${k.toFixed(3)}) translate(-120 -156)` : "");
+  $("angLbl").textContent = `${kat}° = ${proc(kat)}%`;
+}
+
+// Obciążenie śniegiem na TYM SAMYM rysunku domu/hali co przy suwaku kąta (kształt, kąt, komin, panele)
+function rysujObciazenie(o) {
+  const pr = profilRysunku;
+  if (!pr) return;
+  const f = (n) => n.toFixed(1);
+  const pts = (arr, dy = 0) => arr.map(([x, y]) => f(x) + "," + f(y + dy)).join(" ");
+  // kopia aktualnego rysunku (bez łuku kąta)
+  const kopia = $(pr.obiekt === "hala" ? "hala" : "domek").cloneNode(true);
+  ["arc", "poziom", "hArc", "hPoziom"].forEach((id) => { const e = kopia.querySelector("#" + id); if (e) e.remove(); });
+  kopia.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
+  kopia.removeAttribute("id");
+  kopia.style.display = "";
+
+  const { P, gr, sg, yAt, L, R, y0 } = pr;
+  const r = Math.min(1.6, o.kgSzczyt / CONFIG.obciazenie.alarm);   // 1 = próg zagrożenia
+  const ugiecie = Math.max(0, r - 0.45) * 9;
+  const kolor = o.stan === "alarm" ? "#D64545" : o.stan === "uwaga" ? "#E39B2F" : "#3FA45B";
+  const podpory = [L, ...pr.doliny, R].sort((a, b) => a - b);
+  const sagAt = (x) => {
+    for (let i = 0; i < podpory.length - 1; i++) { const a = podpory[i], b = podpory[i + 1]; if (x >= a && x <= b) return ugiecie * Math.sin(Math.PI * (x - a) / (b - a)) * Math.sqrt((b - a) / (R - L)); }
+    return 0;
+  };
+  let ov = "";
+  // dach podświetlony kolorem zagrożenia
+  if (o.stan !== "ok") ov += `<polygon points="${pts(P)} ${pts(P.slice().reverse(), gr)}" fill="${kolor}" fill-opacity=".45"></polygon>`;
+  // ugięcie krokwi / dźwigarów pod ciężarem śniegu
+  if (ugiecie > 0.3) {
+    const pkt = [];
+    for (let x = L + 2; x <= R - 2; x += 3) pkt.push([x, yAt(x) + gr + 1.5 + sagAt(x)]);
+    ov += `<path d="M${pkt.map(([x, y]) => f(x) + " " + f(y)).join("L")}" fill="none" stroke="${kolor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>`;
+  }
+  // worki śnieżne: kosze, zagłębienia między nawami, przy attyce
+  const worki = [];
+  if (o.wsp > 1) {
+    const h = 4 + o.cm / 100 * 14;
+    pr.kosze.forEach(([x, y]) => worki.push([x, y - sg + 1, 10, h]));
+    pr.doliny.forEach((x) => worki.push([x, yAt(x) - sg + 1, 14, h]));
+    if (pr.attyka) { worki.push([L + 8, yAt(L + 8) - sg + 1, 12, h]); worki.push([R - 8, yAt(R - 8) - sg + 1, 12, h]); }
+  }
+  worki.forEach(([x, y, w, h]) => { ov += `<path d="M${f(x - w)} ${f(y)}Q${f(x)} ${f(y - h * 2)} ${f(x + w)} ${f(y)}Z" fill="#FFFFFF" stroke="#7F96AD" stroke-width="1"></path>`; });
+  // strzałki nacisku śniegu
+  const hala = pr.obiekt === "hala";
+  const ile = r < 0.4 ? (hala ? 3 : 2) : r < 0.8 ? (hala ? 5 : 3) : (hala ? 7 : 5);
+  const x0 = P[0][0] + 10, x1 = P[P.length - 1][0] - 10;
+  let strz = "";
+  for (let k = 0; k < ile; k++) {
+    const x = ile === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * k / (ile - 1);
+    const przyWorku = worki.some(([wx, , w]) => Math.abs(wx - x) < w + 4);
+    const dl = (5 + Math.min(r, 1.6) * 10) * (przyWorku ? 1.35 : 1);
+    const yTop = Math.max(yAt(x) - sg - 3 - (przyWorku ? 8 : 0), dl + 3);
+    strz += `M${f(x)} ${f(yTop - dl)}V${f(yTop)}M${f(x - 3.5)} ${f(yTop - 4.5)}L${f(x)} ${f(yTop)}L${f(x + 3.5)} ${f(yTop - 4.5)}`;
+  }
+  ov += `<path d="${strz}" fill="none" stroke="${kolor}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"></path>`;
+  // pęknięcia ścian przy dużym obciążeniu
+  if (o.stan !== "ok") {
+    const wL = hala ? 20 : 70, wR = hala ? 220 : 170;
+    let pk = `M${wR - 3} ${y0 + 3}l-3 5l2 4l-3 6`;
+    if (o.stan === "alarm") {
+      pk += `M${wL + 3} ${y0 + 3}l4 5l-3 4l4 6l-2 5`;
+      (pr.doliny.length ? pr.doliny : [(wL + wR) / 2]).forEach((x) => { pk += `M${f(x - 5)} ${y0 + 4}l3 3l-2 3l3 3M${f(x + 5)} ${y0 + 4}l-3 3l2 3l-3 3`; });
+    }
+    ov += `<path d="${pk}" fill="none" stroke="#B42318" stroke-width="${o.stan === "alarm" ? 1.8 : 1.2}" stroke-opacity="${o.stan === "alarm" ? 1 : 0.7}" stroke-linejoin="round"></path>`;
+  }
+  const nakladka = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  nakladka.innerHTML = ov;
+  kopia.appendChild(nakladka);
+  const scena = $("obcScena");
+  scena.innerHTML = '<rect width="240" height="170" fill="url(#obcNiebo)"></rect>';
+  scena.appendChild(kopia);
+
+  // opisy nad rysunkiem
+  $("obcKg").textContent = `${o.cm} cm · ${o.kgM2} kg/m²`;
+  $("obcKg").style.color = o.stan === "alarm" ? "#B42318" : o.stan === "uwaga" ? "#9A5200" : "#2B7A4B";
+  const tonyTxt = o.tony >= 10 ? Math.round(o.tony).toLocaleString("pl-PL") : o.tony.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
+  $("obcTony").textContent = `ok. ${tonyTxt} t śniegu na całym dachu`;
+  $("obcSzczyt").textContent = o.wsp > 1 ? `${pr.attyka ? "przy attyce" : "w koszach"}: do ${o.kgSzczyt} kg/m²` : "";
+  $("obcOstrzezenie").hidden = o.stan !== "alarm";
+  $("obcSvg").setAttribute("aria-label", `${o.ksztaltNazwa}: ${o.cm} cm śniegu, ${o.kgM2} kg na m²${o.wsp > 1 ? `, lokalnie do ${o.kgSzczyt} kg na m²` : ""}, ${o.stan === "alarm" ? "ryzyko uszkodzenia dachu" : o.stan === "uwaga" ? "duże obciążenie" : "bezpiecznie"}`);
+}
+
+function przelicz() {
+  const kat = +$("kat").value;
+  const ob = OB();
+  const metraz = Math.max(ob.metrazMin, +$("metrazNum").value || ob.metrazMin);
+  const km = +$("km").value;
+  const wywoz = $("wywoz").checked;
+
+  $("katVal").textContent = kat;
+  // spadek w procentach = tangens kąta × 100
+  $("procVal").textContent = proc(kat);
+  $("metrazVal").textContent = metraz.toLocaleString("pl-PL");
+  $("kmVal").textContent = km;
+  const ksztalt = CONFIG.ksztalty.find((k) => k.id === wybranyKsztalt);
+  $("ks-" + ksztalt.id).checked = true;
+  const innyK = ksztalt.id.startsWith("inny");
+  $("innyKsztaltBox").hidden = !innyK;
+  const opisKsztaltu = $("innyKsztalt").value.trim();
+  const nazwaKsztaltu = innyK ? `Inny: ${opisKsztaltu || "nie podano"}` : ksztalt.nazwa;
+  $("domek").style.display = obiekt === "dom" ? "" : "none";
+  $("hala").style.display = obiekt === "hala" ? "" : "none";
+  if (obiekt === "hala") rysujHale(kat, ksztalt.id); else rysujDach(kat, ksztalt.id);
+
+  const spadek = CONFIG.spadki.find((s) => kat <= s.do) || CONFIG.spadki.at(-1);
+  const idx = CONFIG.spadki.indexOf(spadek);
+  const odKat = idx === 0 ? 0 : CONFIG.spadki[idx - 1].do + 1;
+  $("band").textContent = `${spadek.nazwa}: ${odKat}–${spadek.do}° (${proc(odKat)}–${proc(spadek.do)}%) · ×${spadek.mnoznik.toLocaleString("pl-PL")}`;
+
+  // Pokrycia dostępne dla kąta
+  const dostepne = [];
+  CONFIG.pokrycia.forEach((p) => {
+    const wObiekcie = (p.obiekty || ["dom", "hala"]).includes(obiekt);
+    $("pk-" + p.id).parentElement.hidden = !wObiekcie;
+    const ok = wObiekcie && kat >= p.od && kat <= p.do;
+    $("pk-" + p.id).disabled = !ok;
+    if (ok) dostepne.push(p);
+  });
+  let pokrycie = CONFIG.pokrycia.find((p) => p.id === wybranePokrycie);
+  if (!dostepne.includes(pokrycie)) {
+    const poprzednie = pokrycie;
+    pokrycie = dostepne[0];
+    wybranePokrycie = pokrycie.id;
+    $("switched").textContent = `${poprzednie.nazwa} nie występuje przy ${kat}° (${proc(kat)}%). Wybraliśmy: ${pokrycie.nazwa}.`;
+    $("switched").hidden = false;
+  }
+  $("pk-" + pokrycie.id).checked = true;
+  if (pokazanePokrycie !== pokrycie.id) {
+    $("roofIco").innerHTML = IKONY[pokrycie.id] || IKONY.inne;
+    const badge = $("roofBadge");
+    badge.classList.remove("pop"); void badge.offsetWidth; badge.classList.add("pop");
+    pokazanePokrycie = pokrycie.id;
+  }
+  const inne = pokrycie.id === "inne";
+  $("inneBox").hidden = !inne;
+  const opisInne = $("innePokrycie").value.trim();
+  const nazwaPokrycia = inne ? `Inne: ${opisInne || "nie podano"}` : pokrycie.nazwa;
+  $("roofName").textContent = `${innyK ? "Inny kształt" : ksztalt.nazwa} · ${inne && opisInne ? opisInne : pokrycie.nazwa}${$("pv").checked ? " · fotowoltaika" : ""}`;
+
+  // Śnieg: grubość, rodzaj i obciążenie dachu
+  const cm = +$("grubosc").value;
+  $("gruboscVal").textContent = cm;
+  const rodzaj = CONFIG.rodzajeSniegu.find((r) => r.id === wybranySnieg);
+  CONFIG.rodzajeSniegu.forEach((r) => { $("rs-" + r.id).checked = r.id === wybranySnieg; });
+  const mnoznikGrubosci = 1 + Math.max(0, cm - CONFIG.grubosc.bazaCm) / 100 * CONFIG.grubosc.dodatekNa100cm;
+  const kgM2 = Math.round(cm / 100 * rodzaj.gestosc);
+  const tony = metraz * kgM2 / 1000;
+  const m3 = metraz * cm / 100;
+  const wsp = CONFIG.wspolczynnikKsztaltu[ksztalt.id] || 1;
+  const kgSzczyt = Math.round(kgM2 * wsp);
+  const stan = kgSzczyt >= CONFIG.obciazenie.alarm ? "alarm" : kgSzczyt >= CONFIG.obciazenie.uwaga ? "uwaga" : "ok";
+  const ob1 = $("obciazenie");
+  ob1.className = "obciazenie " + stan;
+  const tonyTxt = tony >= 10 ? Math.round(tony).toLocaleString("pl-PL") : tony.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
+  ob1.innerHTML = "";
+  const ob1a = document.createElement("strong");
+  ob1a.textContent = `Na dachu leży ok. ${tonyTxt} t śniegu (${kgM2} kg na każdy m²)`;
+  const ob1b = document.createElement("span");
+  ob1b.textContent = stan === "alarm" ? "Bardzo duże obciążenie. Wiele dachów projektuje się na ok. 70–120 kg/m². Zalecamy pilne odśnieżenie."
+    : stan === "uwaga" ? "Duże obciążenie. Warto odśnieżyć dach, zanim spadnie więcej śniegu lub zacznie padać deszcz."
+    : "Obciążenie umiarkowane. Odśnieżenie zapobiegnie soplom i zatorom w rynnach.";
+  ob1.append(ob1a, ob1b);
+  const uwagiKsztaltu = [];
+  if (["wielospadowy", "szedowy", "wielonawowy"].includes(ksztalt.id)) uwagiKsztaltu.push(`W koszach między połaciami śnieg zsuwa się i tworzy worki śnieżne. Tam obciążenie dochodzi do ok. ${kgSzczyt} kg/m².`);
+  if (ksztalt.id === "plaskiH") uwagiKsztaltu.push(`Przy attyce wiatr nawiewa zaspy. Przy krawędziach dachu obciążenie dochodzi do ok. ${kgSzczyt} kg/m².`);
+  if (ksztalt.id === "mansardowy") uwagiKsztaltu.push("Na załamaniu dachu mansardowego śnieg się zatrzymuje i zbiera.");
+  if (obiekt === "dom" && kat >= 40) uwagiKsztaltu.push("Na stromym dachu śnieg może nagle się zsunąć. To groźne dla przechodniów pod okapem.");
+  uwagiKsztaltu.forEach((tx) => { const sp = document.createElement("span"); sp.textContent = tx; ob1.appendChild(sp); });
+  // kolory suwaka: granice zależą od rodzaju śniegu (mokry szybciej staje się groźny)
+  const gEl = $("grubosc");
+  const pozycja = (c) => (((c - +gEl.min) / (+gEl.max - +gEl.min)) * 100).toFixed(1) + "%";
+  gEl.style.setProperty("--g-uwaga", pozycja(CONFIG.obciazenie.uwaga / (rodzaj.gestosc * wsp) * 100));
+  gEl.style.setProperty("--g-alarm", pozycja(CONFIG.obciazenie.alarm / (rodzaj.gestosc * wsp) * 100));
+  const KOLORY = { ok: ["#3FA45B", "#2B7A4B", "bezpiecznie"], uwaga: ["#E39B2F", "#9A5200", "duże obciążenie"], alarm: ["#D64545", "#B42318", "zagrożenie dla dachu"] };
+  gEl.style.setProperty("--g-kolor", KOLORY[stan][0]);
+  $("gruboscVal").style.color = KOLORY[stan][1];
+  $("gruboscStan").className = "stan-pill " + stan;
+  $("gruboscStan").textContent = KOLORY[stan][2];
+  gEl.closest("section").dataset.stan = stan;
+  rysujObciazenie({ cm, rodzaj, kgM2, kgSzczyt, tony, stan, kat, ks: ksztalt.id, ksztaltNazwa: ksztalt.nazwa, obiekt, wsp });
+  gEl.setAttribute("aria-valuetext", `${cm} cm, ${kgM2} kg na m², ${KOLORY[stan][2]}`);
+
+  // Wycena
+  const odsniezanie = metraz * ob.stawkaZaM2 * spadek.mnoznik * pokrycie.mnoznik * ksztalt.mnoznik * mnoznikGrubosci * rodzaj.mnoznik;
+  // hala: rabat za dużą powierzchnię i dopłata za pracę nocą
+  const rabatProc = (ob.rabaty || []).filter((r) => metraz >= r.od).reduce((m, r) => Math.max(m, r.proc), 0);
+  const rabat = odsniezanie * rabatProc / 100;
+  const noc = obiekt === "hala" && $("noc").checked;
+  const kosztNocy = noc ? (odsniezanie - rabat) * ob.dodatekNoc : 0;
+  const kosztWywozu = wywoz ? m3 * ob.wywozZaM3 : 0;
+
+  // Wysokość budynku i wskazania do użycia sprzętu
+  const wys = +$("wysokosc").value;
+  $("wysVal").textContent = wys;
+  const dni = Math.max(1, Math.ceil(metraz / ob.wydajnoscDzienna));
+  const powody = [];
+  zalecanySprzet = [];
+  const zalec = (id, powod) => { if (!zalecanySprzet.includes(id)) zalecanySprzet.push(id); if (powod) powody.push(powod); };
+  if (wys >= 8) zalec("zwyzka", `Wysokość ${wys} m: zwyżka do bezpiecznego wejścia na dach i usuwania sopli z okapów.`);
+  if (obiekt === "hala" && wys >= 6) zalec("nozycowy", `Hala o wysokości ${wys} m: podnośnik nożycowy do wejścia na dach.`);
+  if (wys >= 15 || kat >= 40) zalec("liny", wys >= 15 ? `Budynek powyżej 15 m: praca na linach z asekuracją.` : `Stromy dach (${kat}°): praca na linach z asekuracją.`);
+  if (metraz >= 1000 && kat <= 15) zalec("dmuchawa", `Powierzchnia ${metraz.toLocaleString("pl-PL")} m² i niski spadek: odśnieżarka dachowa przyspieszy pracę.`);
+  if (wywoz && metraz >= 300) { zalec("ladowarka", `Wywóz śniegu z ${metraz.toLocaleString("pl-PL")} m² dachu: ładowarka do załadunku i wywrotka do wywozu.`); zalec("wywrotka", null); }
+  else if (wywoz) zalec("wywrotka", "Wywóz śniegu z posesji: wywrotka.");
+  const lista = $("wskLista");
+  lista.textContent = "";
+  (powody.length ? powody : ["Przy tej wysokości i powierzchni wystarczy standardowy sprzęt ekipy."]).forEach((t) => {
+    const li = document.createElement("li"); li.textContent = t; lista.appendChild(li);
+  });
+  $("wskTytul").textContent = `Wskazania (szacowany czas pracy: ${dni} ${dni === 1 ? "dzień" : "dni"})`;
+  const brakujace = zalecanySprzet.filter((id) => !wybranySprzet.has(id));
+  $("dodajZalecane").hidden = brakujace.length === 0;
+  CONFIG.sprzet.forEach((sp) => {
+    $("sp-" + sp.id).checked = wybranySprzet.has(sp.id);
+    $("sp-" + sp.id).nextElementSibling.querySelector(".tag-zal").hidden = !zalecanySprzet.includes(sp.id);
+  });
+  const sprzetWybrany = CONFIG.sprzet.filter((sp) => wybranySprzet.has(sp.id));
+  const kosztSprzetu = sprzetWybrany.reduce((sum, sp) => sum + sp.cenaDzien * dni, 0);
+
+  // Zabezpieczenie terenu
+  const przyChodniku = $("przyChodniku").checked;
+  const zalecaneZabezp = przyChodniku ? "obserwator" : (obiekt === "hala" || wys >= 8) ? "tasma" : "brak";
+  CONFIG.zabezpieczenia.forEach((z) => {
+    $("zb-" + z.id).checked = z.id === wybraneZabezp;
+    $("zb-" + z.id).nextElementSibling.querySelector(".tag-zal").hidden = z.id !== zalecaneZabezp || zalecaneZabezp === "brak";
+  });
+  const zabezp = CONFIG.zabezpieczenia.find((z) => z.id === wybraneZabezp);
+  const kosztZabezp = zabezp.cena + zabezp.cenaDzien * dni;
+
+  // Fotowoltaika: panele odśnieżamy ręcznie, więc doliczamy ich powierzchnię
+  const pvOn = $("pv").checked;
+  $("pvBox").hidden = !pvOn;
+  const pvIle = +$("pvIle").value;
+  $("pvVal").textContent = pvIle.toLocaleString("pl-PL");
+  const pvM2 = Math.min(metraz, Math.round(pvIle * CONFIG.panelM2));
+  const pvKWp = (pvIle * CONFIG.panelKWp).toLocaleString("pl-PL", { maximumFractionDigits: 1 });
+  $("pvInfo").textContent = `Około ${pvM2.toLocaleString("pl-PL")} m² paneli, moc ok. ${pvKWp} kWp. Panele odśnieżamy ręcznie miękkimi szczotkami i ściągaczkami, bez skrobania, żeby nie porysować szkła. Dopłata ${zl2.format(ob.pvZaM2)} za m² paneli.`;
+  const kosztPv = pvOn ? pvM2 * ob.pvZaM2 : 0;
+  const slowoPanel = (n) => n === 1 ? "panel" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? "panele" : "paneli";
+  $("wywozHint").textContent = `Śnieg zrzucony z dachu wywozimy z terenu. ${zl2.format(ob.wywozZaM3)} za m³, u Ciebie ok. ${Math.round(m3).toLocaleString("pl-PL")} m³.`;
+
+  // Termin, abonament i usługi dodatkowe
+  const termin = CONFIG.terminy.find((t) => t.id === wybranyTermin);
+  CONFIG.terminy.forEach((t) => {
+    $("tm-" + t.id).checked = t.id === wybranyTermin;
+    $("tm-" + t.id).nextElementSibling.querySelector(".tag-zal").hidden = !(t.id === "pilne" && stan === "alarm");
+  });
+  const praca = odsniezanie - rabat + kosztPv;
+  const doplataTerminu = praca * termin.proc / 100;
+  const abonament = $("abonament").checked;
+  $("abonamentHint").textContent = `Stała umowa na zimę: pierwszeństwo przy dużych opadach i −${CONFIG.abonamentRabat}% za każde odśnieżanie.`;
+  const rabatAbo = abonament ? (odsniezanie - rabat) * CONFIG.abonamentRabat / 100 : 0;
+  const dodatkiWybrane = CONFIG.dodatki.filter((d) => wybraneDodatki.has(d.id));
+  CONFIG.dodatki.forEach((d) => {
+    $("dd-" + d.id).checked = wybraneDodatki.has(d.id);
+    $("dd-" + d.id).nextElementSibling.querySelector(".cena").textContent = zl.format(d.cena[obiekt]);
+    $("dd-" + d.id).nextElementSibling.querySelector(".tag-zal").hidden = !(d.id === "sople" && (cm >= 30 || wys >= 8) && !wybraneDodatki.has("sople"));
+  });
+  const kosztDodatkow = dodatkiWybrane.reduce((sum, d) => sum + d.cena[obiekt], 0);
+  if (ob.dodatekNoc) $("nocHint").textContent = `Nie przeszkadzamy klientom sklepu ani pracy magazynu. +${Math.round(ob.dodatekNoc * 100)}% do odśnieżania.`;
+  const platneKm = Math.max(0, km - CONFIG.darmowyDojazdKm);
+  const dojazd = platneKm * CONFIG.stawkaZaKm;
+  let suma = odsniezanie - rabat - rabatAbo + kosztNocy + kosztPv + doplataTerminu + kosztWywozu + kosztSprzetu + kosztZabezp + kosztDodatkow + dojazd;
+  const doplata = Math.max(0, ob.minimalneZlecenie - suma);
+  suma += doplata;
+
+  $("kmHint").textContent = platneKm > 0
+    ? `Pierwsze ${CONFIG.darmowyDojazdKm} km gratis. Płatne ${platneKm} km × ${zl2.format(CONFIG.stawkaZaKm)}.`
+    : `Dojazd do ${CONFIG.darmowyDojazdKm} km jest bezpłatny.`;
+  // dymek z kosztem dojazdu jedzie razem z busem
+  const kmEl = $("km"), bubble = $("kmBubble");
+  const pk = (km - kmEl.min) / (kmEl.max - kmEl.min);
+  bubble.style.left = `calc(${(pk * 100).toFixed(2)}% + ${(29 - pk * 58).toFixed(1)}px)`;
+  bubble.textContent = platneKm > 0 ? `${km} km · +${zl.format(dojazd)}` : `${km} km · gratis`;
+  bubble.classList.toggle("gratis", platneKm === 0);
+  kmEl.setAttribute("aria-valuetext", `${km} km, dojazd ${platneKm > 0 ? zl.format(dojazd) : "gratis"}`);
+
+  const pozycje = [
+    ["Obiekt", ob.nazwa, true],
+    ["Kształt dachu", nazwaKsztaltu, true],
+    ["Pokrycie", nazwaPokrycia, true],
+    [`Kąt dachu ${kat}° = ${proc(kat)}%`, spadek.nazwa.toLowerCase(), true],
+    ["Śnieg", `${cm} cm, ${rodzaj.nazwa.toLowerCase()}`, true],
+    ["Termin", `${termin.nazwa.toLowerCase()} (${termin.opis})${$("dataPref").value ? ", od " + new Date($("dataPref").value).toLocaleDateString("pl-PL") : ""}`, true],
+    [`Odśnieżanie ${metraz.toLocaleString("pl-PL")} m²`, odsniezanie],
+    ...(pvOn ? [[`Fotowoltaika: ${pvIle.toLocaleString("pl-PL")} ${slowoPanel(pvIle)} (${pvM2.toLocaleString("pl-PL")} m²)`, kosztPv]] : []),
+    ...(rabat > 0 ? [[`Rabat za dużą powierzchnię (−${rabatProc}%)`, -rabat]] : []),
+    ...(obiekt === "hala" ? [["Praca nocą / poza godzinami", noc ? kosztNocy : null]] : []),
+    ...(rabatAbo > 0 ? [[`Abonament sezonowy (−${CONFIG.abonamentRabat}%)`, -rabatAbo]] : []),
+    ...(doplataTerminu > 0 ? [[`Termin: ${termin.nazwa.toLowerCase()} (+${termin.proc}%)`, doplataTerminu]] : []),
+    ["Wywóz śniegu", wywoz ? kosztWywozu : null],
+    ...sprzetWybrany.map((sp) => [`${sp.nazwa} (${dni} ${dni === 1 ? "dzień" : "dni"})`, sp.cenaDzien * dni]),
+    ...(zabezp.id !== "brak" ? [[`Zabezpieczenie: ${zabezp.nazwa.toLowerCase()}`, kosztZabezp]] : []),
+    ...dodatkiWybrane.map((d) => [d.nazwa, d.cena[obiekt]]),
+    [`Dojazd ${km} km`, dojazd]
+  ];
+  if (doplata > 0) pozycje.push([`Dopłata do min. zlecenia`, doplata]);
+
+  // ceny w kalkulatorze są brutto; dla firm można pokazać netto
+  const netto = $("netto").checked;
+  const k = netto ? 1 / (1 + CONFIG.vat / 100) : 1;
+  const lines = $("lines");
+  lines.textContent = "";
+  pozycje.forEach(([nazwa, kwota, tekst]) => {
+    const li = document.createElement("li");
+    const a = document.createElement("span"), b = document.createElement("span");
+    a.textContent = nazwa;
+    b.textContent = tekst ? kwota : kwota === null ? "nie" : kwota === 0 ? "gratis" : zl.format(kwota * k);
+    li.append(a, b);
+    lines.appendChild(li);
+  });
+  ostatniePozycje = [...lines.children].map((li) => [li.children[0].textContent, li.children[1].textContent]);
+  const liSum = document.createElement("li");
+  liSum.className = "sum";
+  const s1 = document.createElement("span"), s2 = document.createElement("span");
+  s1.textContent = netto ? "Razem netto" : "Razem brutto"; s2.textContent = zl.format(suma * k);
+  liSum.append(s1, s2);
+  lines.appendChild(liSum);
+  if (netto) {
+    const liB = document.createElement("li");
+    const b1 = document.createElement("span"), b2 = document.createElement("span");
+    b1.textContent = `Brutto (z ${CONFIG.vat}% VAT)`; b2.textContent = zl.format(suma);
+    liB.append(b1, b2); lines.appendChild(liB);
+  }
+  $("totalLabel").textContent = netto ? "Twoja wycena (netto)" : "Twoja wycena (brutto)";
+
+  $("priceNote").textContent = inne
+    ? "Przy innym pokryciu cena jest szacunkowa. Potwierdzimy ją telefonicznie po opisie lub zdjęciach dachu."
+    : `Cena ${netto ? "netto" : "brutto"}, orientacyjna. Ostateczną kwotę potwierdzamy telefonicznie po oględzinach zdjęć lub dachu.`;
+
+  $("total").textContent = zl.format(suma * k);
+  $("totalBar").textContent = zl.format(suma * k) + (netto ? " netto" : "");
+  // panel z lewej: aktualne ustawienia jako karty-odnośniki do pól
+  const wiersze = [
+    ["Obiekt", obiekt === "hala" ? "Hala, sklep, magazyn" : "Dom", "tab-" + obiekt],
+    ["Kształt dachu", innyK ? "Inny kształt" : ksztalt.nazwa, "ks-" + ksztalt.id],
+    ["Kąt dachu", `${kat}° (${proc(kat)}%)`, "kat"],
+    ["Pokrycie", inne ? "Inne pokrycie" : pokrycie.nazwa, "pk-" + pokrycie.id],
+    ["Fotowoltaika", pvOn ? `${pvIle.toLocaleString("pl-PL")} ${slowoPanel(pvIle)}` : "brak", pvOn ? "pvIle" : "pv"],
+    ["Śnieg na dachu", `${cm} cm · ${rodzaj.nazwa.toLowerCase()}`, "grubosc", stan],
+    ["Powierzchnia", `${metraz.toLocaleString("pl-PL")} m²`, "metrazNum"],
+    ["Dojazd", `${km} km · ${platneKm > 0 ? "+" + zl.format(dojazd) : "gratis"}`, "km"],
+    ["Wywóz śniegu", wywoz ? `tak · ok. ${Math.round(m3).toLocaleString("pl-PL")} m³` : "nie", "wywoz"],
+    ["Wysokość i sprzęt", `${wys} m${sprzetWybrany.length ? " · " + sprzetWybrany.map((sp) => sp.nazwa.split(" (")[0]).join(", ") : ""}`, sprzetWybrany.length ? "sp-" + sprzetWybrany[0].id : "wysokosc"],
+    ["Zabezpieczenie", zabezp.nazwa, "zb-" + zabezp.id],
+    ["Termin", termin.nazwa + (abonament ? " · abonament" : ""), "tm-" + termin.id, termin.id === "pilne" ? "uwaga" : ""],
+    ["Usługi dodatkowe", dodatkiWybrane.length ? dodatkiWybrane.map((d) => d.nazwa).join(", ") : "brak", "dd-" + (dodatkiWybrane[0] || CONFIG.dodatki[0]).id],
+    [`Razem ${netto ? "netto" : "brutto"} · wyślij zapytanie`, zl.format(suma * k), "imie", "razem"]
+  ];
+  const listaPanel = $("panelLista");
+  listaPanel.textContent = "";
+  wiersze.forEach(([kat2, wartosc, pole, klasa], i) => {
+    const a = document.createElement("a");
+    a.href = "#" + pole; a.dataset.pole = pole; a.style.setProperty("--i", i);
+    a.style.setProperty("--tlo", "rgba(" + ODCIENIE_LODU[i % ODCIENIE_LODU.length] + ",.42)");
+    if (klasa) a.className = klasa;
+    const sm = document.createElement("small"), b = document.createElement("b");
+    sm.textContent = kat2; b.textContent = wartosc;
+    a.append(sm, b);
+    listaPanel.appendChild(a);
+  });
+
+  ostatniaWycena = {
+    obiekt: ob.nazwa, kat, procent: proc(kat), spadek: spadek.nazwa, ksztalt: nazwaKsztaltu,
+    snieg: `${cm} cm, ${rodzaj.nazwa.toLowerCase()}`, obciazenieKgM2: kgM2, obciazenieSzczyt: kgSzczyt, obciazenieTony: Math.round(tony * 10) / 10,
+    termin: termin.nazwa, terminKwota: Math.round(doplataTerminu), dataPref: $("dataPref").value || "",
+    abonament, abonamentRabat: Math.round(rabatAbo),
+    dodatki: dodatkiWybrane.map((d) => d.nazwa).join(", "), dodatkiKwota: Math.round(kosztDodatkow),
+    netto: Math.round(suma / (1 + CONFIG.vat / 100)),
+    rabat: Math.round(rabat), noc, nocKwota: Math.round(kosztNocy),
+    wysokosc: wys, dni, sprzet: sprzetWybrany.map((sp) => sp.nazwa).join(", "), sprzetKwota: Math.round(kosztSprzetu),
+    zabezpieczenie: zabezp.nazwa, zabezpieczenieKwota: Math.round(kosztZabezp),
+    pv: pvOn, pvPanele: pvOn ? pvIle : 0, pvM2: pvOn ? pvM2 : 0, pvKwota: Math.round(kosztPv), pokrycie: nazwaPokrycia, metraz, km, wywoz,
+    odsniezanie: Math.round(odsniezanie), wywozKwota: Math.round(kosztWywozu),
+    dojazd: Math.round(dojazd), doplata: Math.round(doplata), suma: Math.round(suma)
+  };
+}
+
+// Suwaki i pola
+$("kat").addEventListener("input", przelicz);
+$("km").addEventListener("input", przelicz);
+$("wywoz").addEventListener("change", przelicz);
+$("innePokrycie").addEventListener("input", przelicz);
+$("innyKsztalt").addEventListener("input", przelicz);
+$("metraz").addEventListener("input", () => { $("metrazNum").value = $("metraz").value; przelicz(); });
+$("metrazNum").addEventListener("input", () => {
+  const v = +$("metrazNum").value;
+  if (v >= OB().metrazMin) $("metraz").value = Math.min(OB().metrazMax, v);
+  przelicz();
+});
+$("metrazNum").addEventListener("blur", () => { const m = OB().metrazMin; if (+$("metrazNum").value < m) { $("metrazNum").value = m; $("metraz").value = m; przelicz(); } });
+$("noc").addEventListener("change", przelicz);
+$("wysokosc").addEventListener("input", przelicz);
+$("pv").addEventListener("change", przelicz);
+$("pvIle").addEventListener("input", przelicz);
+$("grubosc").addEventListener("input", przelicz);
+$("abonament").addEventListener("change", przelicz);
+$("netto").addEventListener("change", przelicz);
+$("dataPref").addEventListener("change", przelicz);
+$("przyChodniku").addEventListener("change", () => {
+  // przy ruchu pieszych od razu proponujemy wygrodzenie z osobą asekurującą
+  if ($("przyChodniku").checked && (wybraneZabezp === "brak" || wybraneZabezp === "tasma")) wybraneZabezp = "obserwator";
+  przelicz();
+});
+$("dodajZalecane").addEventListener("click", () => { zalecanySprzet.forEach((id) => wybranySprzet.add(id)); przelicz(); });
+
+// granica darmowego dojazdu na drodze i legenda
+(() => {
+  const kmEl = $("km");
+  kmEl.style.setProperty("--wolne", (CONFIG.darmowyDojazdKm / kmEl.max * 100) + "%");
+  $("legendaDrogi").innerHTML = `<span><i style="background:#3FA45B"></i>do ${CONFIG.darmowyDojazdKm} km gratis</span><span><i style="background:#E39B2F"></i>powyżej: ${zl2.format(CONFIG.stawkaZaKm)} za każdy km</span>`;
+})();
+
+// Teksty nagłówka dla każdego trybu wyceny
+const NAGLOWEK = {
+  dom: {
+    tytul: "Ile kosztuje odśnieżenie Twojego dachu?",
+    lead: "Ustaw kąt dachu, wybierz pokrycie i powierzchnię. Cenę widzisz od razu, a zapytanie trafia prosto do nas.",
+    tryb: "Wycena: dom jednorodzinny",
+    ikona: '<path d="M8 29V17M40 29V17M8 29H40M3 18L24 5L45 18"/><rect x="20" y="21" width="7" height="8"/>'
+  },
+  hala: {
+    tytul: "Ile kosztuje odśnieżenie dachu hali lub sklepu?",
+    lead: "Dla dachów wielkopowierzchniowych liczymy niższą stawkę za m², dajemy rabat od 5000 m² i możemy pracować nocą, poza godzinami otwarcia.",
+    tryb: "Wycena: hala, sklep, magazyn · stawki dla dużych powierzchni",
+    ikona: '<path d="M2 29V15L24 9L46 15V29M2 29H46"/><path d="M7 29V21H17V29M31 29V21H41V29M20 29V24H28V29"/>'
+  }
+};
+
+// ===== Sekcje informacyjne z danych w CONFIG =====
+const IKONA_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3l6-6"/></svg>';
+const IKONA_TEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5l-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>';
+function renderInfo() {
+  // atuty
+  $("atuty").textContent = "";
+  CONFIG.atuty.forEach((t) => { const li = document.createElement("li"); li.innerHTML = IKONA_OK; li.append(t); $("atuty").appendChild(li); });
+  $("atutySekcja").hidden = !CONFIG.atuty.length;
+  // realizacje
+  $("realizacje").textContent = "";
+  CONFIG.realizacje.forEach((r) => {
+    const f = document.createElement("figure"), img = document.createElement("img"), c = document.createElement("figcaption");
+    img.src = r.zdjecie; img.alt = r.opis; img.loading = "lazy"; c.textContent = r.opis;
+    f.append(img, c); $("realizacje").appendChild(f);
+  });
+  $("realizacjeSekcja").hidden = !CONFIG.realizacje.length;
+  // opinie (tylko prawdziwe, wpisane przez właściciela)
+  $("opinie").textContent = "";
+  CONFIG.opinie.forEach((o) => {
+    const b = document.createElement("blockquote"); b.className = "opinia";
+    const g = document.createElement("span"); g.className = "gwiazdki"; g.textContent = "★".repeat(o.ocena || 5); g.setAttribute("aria-label", `Ocena ${o.ocena || 5} na 5`);
+    const t = document.createElement("p"); t.style.margin = "0"; t.textContent = "„" + o.tekst + "”";
+    const a = document.createElement("cite"); a.textContent = o.autor;
+    b.append(g, t, a); $("opinie").appendChild(b);
+  });
+  $("opinieSekcja").hidden = !CONFIG.opinie.length;
+  // FAQ
+  $("faq").textContent = "";
+  CONFIG.faq.forEach((f) => {
+    const d = document.createElement("details"), sm = document.createElement("summary"), pp = document.createElement("p");
+    sm.textContent = f.q;
+    pp.textContent = f.a === "AUTO"
+      ? `Dach domu do ok. ${CONFIG.obiekty.dom.wydajnoscDzienna} m² odśnieżamy zwykle w jeden dzień. Przy halach jedna ekipa robi ok. ${CONFIG.obiekty.hala.wydajnoscDzienna.toLocaleString("pl-PL")} m² dziennie. Kalkulator pokazuje szacowany czas pracy w bloku „Wysokość budynku i sprzęt”.`
+      : f.a;
+    d.append(sm, pp); $("faq").appendChild(d);
+  });
+  // kontakt
+  const k = CONFIG.kontakt, kont = $("kontakt");
+  kont.textContent = "";
+  if (k.telefon) {
+    const a = document.createElement("a"); a.className = "btn btn-tel"; a.href = "tel:" + k.telefon.replace(/[^+\d]/g, "");
+    a.innerHTML = IKONA_TEL; a.append("Zadzwoń: " + k.telefon); kont.appendChild(a);
+    const bt = $("barTel"); bt.href = a.href; bt.innerHTML = IKONA_TEL; bt.append("Zadzwoń"); bt.hidden = false;
+  }
+  if (k.email) { const e = document.createElement("a"); e.href = "mailto:" + k.email; e.textContent = k.email; kont.appendChild(e); }
+  [k.godziny && "Godziny: " + k.godziny, k.obszar && "Obszar: " + k.obszar].filter(Boolean).forEach((t) => {
+    const sp = document.createElement("span"); sp.className = "hint"; sp.textContent = t; kont.appendChild(sp);
+  });
+  $("kontaktSekcja").hidden = !(k.telefon || k.email || k.godziny);
+  // przypomnienie dla właściciela, co jeszcze uzupełnić
+  const brak = [!k.telefon && "numer telefonu (przycisk „Zadzwoń”)", !k.godziny && "godziny pracy", !CONFIG.opinie.length && "opinie klientów"].filter(Boolean);
+  $("uzupelnij").textContent = brak.length ? `Do uzupełnienia w CONFIG na górze skryptu: ${brak.join(", ")}. Sekcje bez danych są ukryte przed klientami.` : "";
+  $("uzupelnij").hidden = !brak.length;
+}
+renderInfo();
+
+// ===== Kopiuj, pobierz, drukuj wycenę =====
+function tekstWyceny() {
+  const data = new Date().toLocaleDateString("pl-PL");
+  return [`Wycena odśnieżania dachu — ${CONFIG.nazwaFirmy}`, `Data: ${data}`, "",
+    ...ostatniePozycje.map(([a, b]) => `${a}: ${b}`), "",
+    "Cena orientacyjna. Ostateczną kwotę potwierdzamy po zdjęciach lub oględzinach dachu."].join("\n");
+}
+function htmlWyceny() {
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const wiersze = ostatniePozycje.map(([a, b]) => `<tr><td>${esc(a)}</td><td style="text-align:right">${esc(b)}</td></tr>`).join("");
+  return `<!doctype html><html lang="pl"><meta charset="utf-8"><title>Wycena odśnieżania dachu</title>
+<body style="font-family:system-ui,sans-serif;max-width:640px;margin:32px auto;padding:0 16px;color:#061A2E">
+<h1 style="font-size:24px">Wycena odśnieżania dachu</h1><p>${esc(CONFIG.nazwaFirmy)} · ${new Date().toLocaleDateString("pl-PL")}</p>
+<table style="width:100%;border-collapse:collapse" cellpadding="6">${wiersze}</table>
+<p style="color:#46617A;font-size:14px">Cena orientacyjna. Ostateczną kwotę potwierdzamy po zdjęciach lub oględzinach dachu.</p></body></html>`;
+}
+const pokazAkcje = (t) => { $("akcjeStatus").textContent = t; };
+$("kopiujWycene").addEventListener("click", () => {
+  const t = tekstWyceny();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => pokazAkcje("Skopiowano. Możesz wkleić wycenę do wiadomości lub e-maila."),
+      () => pokazAkcje("Nie udało się skopiować automatycznie. Zaznacz wycenę powyżej i skopiuj ręcznie."));
+  } else pokazAkcje("Nie udało się skopiować automatycznie. Zaznacz wycenę powyżej i skopiuj ręcznie.");
+});
+// Na claude.ai plik zapisuje platforma, na własnej stronie zwykły link do pobrania i drukowanie
+(async () => {
+  const nazwaPliku = () => `wycena-odsniezanie-${new Date().toISOString().slice(0, 10)}.html`;
+  if (window.claude && window.claude.use) {
+    const dl = await window.claude.use("downloads");
+    if (!dl) return;
+    $("pobierzWycene").hidden = false;
+    $("pobierzWycene").addEventListener("click", () => {
+      dl.save({ filename: nazwaPliku(), data: htmlWyceny() })
+        .then(() => pokazAkcje("Zapisano plik z wyceną. Otwórz go w przeglądarce, żeby wydrukować lub zapisać jako PDF."))
+        .catch((e) => pokazAkcje(e && e.code === "declined" ? "Anulowano zapisywanie pliku." : "Nie udało się zapisać pliku w tym widoku. Użyj przycisku „Kopiuj wycenę”."));
+    });
+  } else {
+    $("pobierzWycene").hidden = false;
+    $("drukujWycene").hidden = false;
+    $("pobierzWycene").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([htmlWyceny()], { type: "text/html" }));
+      a.download = nazwaPliku(); document.body.appendChild(a); a.click(); a.remove();
+      pokazAkcje("Pobrano plik z wyceną.");
+    });
+    $("drukujWycene").addEventListener("click", () => window.print());
+  }
+})();
+
+// ===== Panel ustawień z lewej =====
+(() => {
+  const panel = $("panelUst"), uchwyt = $("panelUchwyt"), lista = $("panelLista");
+  let przypiety = false, zamknijT = null;
+  const otworz = () => { clearTimeout(zamknijT); panel.classList.add("otwarty"); uchwyt.setAttribute("aria-expanded", "true"); };
+  const zamknij = () => { panel.classList.remove("otwarty"); przypiety = false; uchwyt.setAttribute("aria-expanded", "false"); };
+  const zamknijPozniej = () => { if (!przypiety) { clearTimeout(zamknijT); zamknijT = setTimeout(zamknij, 450); } };
+  $("panelStrefa").addEventListener("mouseenter", otworz);
+  $("panelStrefa").addEventListener("mouseleave", zamknijPozniej);
+  uchwyt.addEventListener("mouseenter", otworz);
+  lista.addEventListener("mouseenter", () => clearTimeout(zamknijT));
+  lista.addEventListener("mouseleave", zamknijPozniej);
+  uchwyt.addEventListener("click", () => { if (przypiety) zamknij(); else { otworz(); przypiety = true; const a = lista.querySelector("a"); if (a) a.focus({ preventScroll: true }); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("otwarty")) { zamknij(); uchwyt.focus(); } });
+  document.addEventListener("click", (e) => { if (przypiety && !panel.contains(e.target)) zamknij(); });
+  // karta = odnośnik: przewiń do pola, ustaw w nim kursor i podświetl blok
+  lista.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    e.preventDefault();
+    const pole = $(a.dataset.pole);
+    if (!pole) return;
+    const blok = pole.closest(".step, .tabs, .final") || pole;
+    const plynnie = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    blok.scrollIntoView({ behavior: plynnie ? "smooth" : "auto", block: "center" });
+    setTimeout(() => pole.focus({ preventScroll: true }), plynnie ? 450 : 0);
+    blok.classList.add("podswietl");
+    setTimeout(() => blok.classList.remove("podswietl"), 1600);
+    if (window.matchMedia && window.matchMedia("(hover: none)").matches) zamknij();
+  });
+})();
+
+function ustawObiekt(id) {
+  const zmianaTrybu = document.documentElement.dataset.obiekt && document.documentElement.dataset.obiekt !== id;
+  document.documentElement.dataset.obiekt = id;
+  const n = NAGLOWEK[id];
+  $("tytul").textContent = n.tytul;
+  $("lead").textContent = n.lead;
+  $("tryb").innerHTML = `<svg viewBox="0 0 48 32" aria-hidden="true">${n.ikona}</svg>`;
+  $("tryb").append(n.tryb);
+  if (zmianaTrybu) {
+    const h = document.querySelector("header");
+    h.classList.remove("zmiana"); void h.offsetWidth; h.classList.add("zmiana");
+  }
+  obiekt = id;
+  const ob = OB();
+  $("tab-dom").setAttribute("aria-selected", id === "dom");
+  $("tab-hala").setAttribute("aria-selected", id === "hala");
+  // kąt
+  const kat = $("kat");
+  kat.max = ob.katMax; kat.value = ob.katStart;
+  const znaczniki = [0, .25, .5, .75, 1].map((x) => Math.round(ob.katMax * x));
+  $("katSkala").innerHTML = znaczniki.map((k) => `<span><b>${k}°</b>${proc(k)}%</span>`).join("");
+  // metraż
+  const m = $("metraz"), mn = $("metrazNum");
+  m.min = ob.metrazMin; m.max = ob.metrazMax; m.step = ob.metrazKrok; m.value = ob.metrazStart;
+  mn.min = ob.metrazMin; mn.max = ob.metrazMax * 10; mn.value = ob.metrazStart;
+  $("metrazSkala").innerHTML = `<span>${ob.metrazMin.toLocaleString("pl-PL")} m²</span><span>${ob.metrazMax.toLocaleString("pl-PL")} m²</span>`;
+  // kształty i pokrycia tego obiektu
+  document.querySelectorAll("#ksztalty .cover").forEach((d) => { d.hidden = d.dataset.obiekt !== id; });
+  wybranyKsztalt = ob.ksztaltStart;
+  wybranePokrycie = ob.pokrycieStart;
+  $("switched").hidden = true;
+  $("innyKsztalt").value = "";
+  $("ksztaltHint").textContent = id === "hala"
+    ? "Dachy hal i sklepów mają duże połacie, świetliki i kosze, w których zbierają się worki śnieżne. Rysunek powyżej pokazuje wybrany dach."
+    : "Dachy z wieloma połaciami, koszami i lukarnami wymagają więcej pracy i asekuracji. Rysunek domu powyżej pokazuje wybrany kształt.";
+  $("nocRow").hidden = id !== "hala";
+  $("wysokosc").value = ob.wysokoscStart;
+  wybranySprzet.clear();
+  wybraneZabezp = "brak";
+  $("przyChodniku").checked = false;
+  const pv = $("pvIle");
+  pv.max = ob.pvMax; pv.step = ob.pvKrok; pv.min = ob.pvKrok === 1 ? 1 : ob.pvKrok; pv.value = ob.pvStart;
+  $("pvSkala").innerHTML = `<span>${pv.min}</span><span>${ob.pvMax.toLocaleString("pl-PL")}</span>`;
+  $("pv").checked = false;
+  wybranyTermin = "standard";
+  wybraneDodatki.clear();
+  $("abonament").checked = false;
+  $("netto").checked = id === "hala";   // firmy zwykle liczą netto
+  if (id !== "hala") $("noc").checked = false;
+  renderCennik();
+  przelicz();
+}
+$("tab-dom").addEventListener("click", () => ustawObiekt("dom"));
+$("tab-hala").addEventListener("click", () => ustawObiekt("hala"));
+// strzałki na klawiaturze przełączają zakładki
+document.querySelector(".tabs").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const nowy = obiekt === "dom" ? "hala" : "dom";
+  ustawObiekt(nowy); $("tab-" + nowy).focus();
+});
+ustawObiekt("dom");
+
+// Pasek z ceną chowa się, gdy wycena na dole jest już widoczna
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([e]) => { $("bar").hidden = e.isIntersecting; }, { threshold: 0.15 }).observe($("wycena"));
+}
+
+// Załamanie tła działa w Chrome, Edge i Operze; w innych przeglądarkach zostaje zwykłe szkło
+const chromium = (navigator.userAgentData && navigator.userAgentData.brands || []).some((b) => /Chromium/.test(b.brand));
+if (chromium) document.documentElement.classList.add("refract");
+
+// ===== Wysyłka zapytania =====
+let dbPromise = null;
+async function pobierzDb() {
+  if (!window.claude || !window.claude.use) return null;
+  if (!dbPromise) dbPromise = Promise.all([window.claude.use("db"), window.claude.use("user")]);
+  const [db, user] = await dbPromise;
+  return db && user ? { db, user } : null;
+}
+
+function pokazStatus(tekst, typ) {
+  const s = $("status");
+  s.textContent = tekst;
+  s.className = "status " + typ;
+  s.hidden = false;
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const imie = $("imie").value.trim();
+  const telefon = $("telefon").value.trim();
+  const miejscowosc = $("miejscowosc").value.trim();
+  if (!imie || telefon.replace(/\D/g, "").length < 9 || !miejscowosc) {
+    pokazStatus("Uzupełnij imię, telefon (min. 9 cyfr) i miejscowość, żebyśmy mogli oddzwonić.", "err");
+    return;
+  }
+  const zapytanie = {
+    imie, telefon, miejscowosc, kodPocztowy: $("kodPocztowy").value.trim(),
+    email: $("email").value.trim(),
+    uwagi: $("uwagi").value.trim(),
+    ...ostatniaWycena,
+    czas: new Date().toISOString()
+  };
+
+  const btn = $("send");
+  btn.disabled = true;
+  btn.textContent = "Wysyłam…";
+  try {
+    if (CONFIG.formEndpoint) {
+      const r = await fetch(CONFIG.formEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(zapytanie)
+      });
+      if (!r.ok) throw new Error("http " + r.status);
+    } else {
+      // podgląd na claude.ai: zapis w bazie; na publicznej stronie bez Formspree: poczta klienta albo komunikat
+      const polaczenie = await pobierzDb();
+      const id = polaczenie ? await polaczenie.user.id() : null;
+      if (!id) {
+        if (CONFIG.kontakt.email) {
+          const tresc = `${tekstWyceny()}\n\nKlient: ${imie}, tel. ${telefon}, ${miejscowosc}${zapytanie.uwagi ? "\nUwagi: " + zapytanie.uwagi : ""}`;
+          location.href = `mailto:${CONFIG.kontakt.email}?subject=${encodeURIComponent("Zapytanie o odśnieżanie dachu")}&body=${encodeURIComponent(tresc)}`;
+          pokazStatus("Otworzyliśmy Twój program pocztowy z gotową wiadomością. Kliknij w nim „Wyślij”.", "ok");
+          return;
+        }
+        throw new Error("brak-kanalu");
+      }
+      await polaczenie.db.doc("zapytania/" + id).set(zapytanie);
+    }
+    pokazStatus(`Wysłane. Wycena ${zl.format(zapytanie.suma)} trafiła do właściciela. Oddzwonimy na numer ${telefon}.`, "ok");
+  } catch (err) {
+    pokazStatus(err && err.message === "brak-kanalu"
+      ? `Formularz zapytań jest właśnie uruchamiany.${CONFIG.kontakt.telefon ? " Zadzwoń do nas: " + CONFIG.kontakt.telefon + "." : ""} Skopiuj wycenę przyciskiem „Kopiuj wycenę” i prześlij ją nam.`
+      : "Nie udało się wysłać zapytania. Spróbuj ponownie za chwilę lub zadzwoń do nas.", "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Wyślij zapytanie z wyceną";
+  }
+});
+
+// ===== Panel właściciela (tylko podgląd na claude.ai) =====
+(async () => {
+  const polaczenie = await pobierzDb();
+  if (!polaczenie) return;
+  const jestWlascicielem = (await polaczenie.user.isOwner()) ?? false;
+  if (!jestWlascicielem) return;
+  $("owner").hidden = false;
+  $("ownerLink").hidden = false;
+  $("testBtn").addEventListener("click", async () => {
+    const st = $("testStatus");
+    st.textContent = "Wysyłam…";
+    try {
+      await polaczenie.db.doc("zapytania/test-" + Date.now()).set({
+        imie: "Klient testowy", telefon: "000 000 000", miejscowosc: "Zakopane, ul. Testowa 1",
+        email: "", uwagi: "To jest zapytanie testowe. Możesz je usunąć.",
+        ...ostatniaWycena, test: true, czas: new Date().toISOString()
+      });
+      st.textContent = "Wysłane. Zapytanie testowe pojawiło się na liście poniżej.";
+    } catch (e) {
+      st.textContent = "Nie udało się zapisać testu. Odśwież stronę i spróbuj ponownie.";
+    }
+  });
+  const list = $("ownerList");
+  polaczenie.db.collection("zapytania").orderBy("czas", "desc").limit(50).onSnapshot((snap) => {
+    list.textContent = "";
+    $("ownerCount").textContent = snap.docs.length;
+    if (!snap.docs.length) {
+      const li = document.createElement("li");
+      li.textContent = "Brak zapytań. Kliknij „Wyślij zapytanie testowe” albo wypełnij formularz wyceny.";
+      list.appendChild(li);
+      return;
+    }
+    snap.docs.forEach((d) => {
+      const z = d.data();
+      const li = document.createElement("li");
+      const who = document.createElement("div");
+      who.className = "who";
+      const n = document.createElement("span"); n.textContent = `${z.imie} · ${z.telefon}`;
+      if (z.test) { const tg = document.createElement("span"); tg.className = "tag-test"; tg.textContent = "TEST"; n.appendChild(tg); }
+      const s = document.createElement("span"); s.textContent = zl.format(z.suma || 0);
+      who.append(n, s);
+      const m1 = document.createElement("div"); m1.className = "meta";
+      m1.textContent = `${z.miejscowosc}${z.email ? " · " + z.email : ""} · ${new Date(z.czas).toLocaleString("pl-PL")}`;
+      const m2 = document.createElement("div");
+      m2.textContent = `${z.obiekt ? z.obiekt + ": " : ""}${z.metraz} m², ${z.kat}° = ${z.procent ?? proc(z.kat)}% (${z.spadek}), ${z.ksztalt ? z.ksztalt + ", " : ""}${z.pokrycie}, dojazd ${z.km} km, wywóz: ${z.wywoz ? "tak" : "nie"}`;
+      li.append(who, m1, m2);
+      if (z.snieg || z.dodatki || z.pvPanele || z.sprzet || (z.zabezpieczenie && z.zabezpieczenie !== "Bez zabezpieczenia")) {
+        const sz = document.createElement("div");
+        sz.textContent = [z.snieg ? `Śnieg: ${z.snieg} (${z.obciazenieKgM2} kg/m²)` : "", z.termin ? `Termin: ${z.termin}${z.dataPref ? " od " + z.dataPref : ""}${z.abonament ? ", abonament" : ""}` : "", z.dodatki ? "Dodatki: " + z.dodatki : "", z.pvPanele ? `Fotowoltaika: ${z.pvPanele} szt. (${z.pvM2} m²)` : "", z.wysokosc ? `Wysokość ${z.wysokosc} m` : "", z.sprzet ? "Sprzęt: " + z.sprzet : "", z.zabezpieczenie && z.zabezpieczenie !== "Bez zabezpieczenia" ? "Zabezpieczenie: " + z.zabezpieczenie : ""].filter(Boolean).join(" · ");
+        li.appendChild(sz);
+      }
+      if (z.uwagi) { const u = document.createElement("div"); u.className = "meta"; u.textContent = "Uwagi: " + z.uwagi; li.appendChild(u); }
+      // Usuwanie w dwóch krokach: pierwsze kliknięcie pyta, drugie usuwa
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn-ghost"; del.textContent = "Usuń";
+      del.addEventListener("click", async () => {
+        if (!del.classList.contains("confirm")) {
+          del.classList.add("confirm"); del.textContent = "Na pewno usunąć? Kliknij jeszcze raz";
+          setTimeout(() => { del.classList.remove("confirm"); del.textContent = "Usuń"; }, 4000);
+          return;
+        }
+        del.disabled = true; del.textContent = "Usuwam…";
+        try { await polaczenie.db.doc("zapytania/" + d.id).delete(); }
+        catch (e) { del.disabled = false; del.textContent = "Nie udało się usunąć. Spróbuj ponownie"; }
+      });
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+  }, () => {});
+})();
+</script>
+</body>
+</html>
