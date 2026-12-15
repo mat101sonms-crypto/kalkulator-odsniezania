@@ -521,13 +521,13 @@
   .obc-viz > svg { width: 100%; max-width: 480px; height: auto; display: block; border-radius: 10px; }
   /* Wizualizacja 3D (gdy przeglądarka obsługuje WebGL; inaczej zostają rysunki SVG) */
   .v3d { display: none; }
-  .tryb-3d .v3d { display: block; position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #DCE7F1; user-select: none; -webkit-user-select: none; box-shadow: 0 10px 24px rgba(10,25,45,.18); }
-  .tryb-3d #v3dKsztalt { aspect-ratio: 16 / 10; }
+  /* obraz 3D stoi w miejscu rysunku SVG i ma jego wielkość; to tylko ilustracja, nie da się w nią klikać ani jej obracać */
+  .tryb-3d .v3d { display: block; position: relative; width: 100%; aspect-ratio: 240 / 170; border-radius: 10px; overflow: hidden; background: #DCE7F1; pointer-events: none; user-select: none; -webkit-user-select: none; box-shadow: 0 4px 12px rgba(10,25,45,.14); }
+  .tryb-3d #v3dKsztalt { max-width: 240px; margin: 0 auto; }
+  .tryb-3d #v3dSnieg { max-width: 480px; }
   .v3d canvas { display: block; width: 100%; height: 100%; }
   .tryb-3d .roof-svg, .tryb-3d #obcSvg { display: none; }
-  .tryb-3d .roof-row { grid-template-columns: 1fr; }
-  .tryb-3d .roof-viz { justify-items: stretch; }
-  .tryb-3d .roof-badge { justify-self: center; }
+  .tryb-3d #v3dKsztalt .v3d-kat { padding: 2px 7px; font-size: 11px; }
   .v3d-kat { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.9); color: var(--accent); font: 600 13px var(--mono); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(10,25,45,.2); }
   .v3d-alarm { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 8px; background: rgba(180,35,24,.92); color: #FFFFFF; font-weight: 700; font-size: 13px; pointer-events: none; }
   .obc-opis { justify-self: stretch; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; font-size: 13px; color: var(--muted); }
