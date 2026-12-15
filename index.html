@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Kalkulator wyceny odśnieżania dachów domów, hal i sklepów. Cena od razu, zapytanie prosto do firmy.">
+<!-- podgląd linku na Messengerze, WhatsAppie, Facebooku -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Ile kosztuje odśnieżenie Twojego dachu?">
+<meta property="og:description" content="Kalkulator wyceny odśnieżania dachów domów, hal i sklepów. Cena od razu, zapytanie prosto do firmy.">
+<meta property="og:url" content="https://mat101sonms-crypto.github.io/kalkulator-odsniezania/">
+<meta property="og:image" content="https://mat101sonms-crypto.github.io/kalkulator-odsniezania/podglad-linku.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <title>Kalkulator odśnieżania dachu</title>
 <style>
   :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -128,7 +138,7 @@
   .steps { display: grid; gap: 16px; }
   /* Płynne szkło / lód: matowe tło, mocne rozmycie, połysk, szron na dole i błysk przy najechaniu */
   .glass {
-    position: relative; overflow: hidden; isolation: isolate;
+    position: relative; isolation: isolate;
     border: 1px solid var(--glass-edge); border-radius: 18px;
     background-image:
       linear-gradient(150deg, var(--glass-hi) 0%, transparent 38%),
@@ -146,12 +156,12 @@
     backdrop-filter: url(#lod) saturate(150%);
   }
   .glass::after {
-    content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; z-index: -1; pointer-events: none;
-    background: linear-gradient(100deg, transparent, var(--glass-glint), transparent);
-    transform: translateX(0) rotate(12deg); opacity: 0;
-    transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
+    content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+    background: linear-gradient(100deg, transparent 35%, var(--glass-glint) 50%, transparent 65%) no-repeat;
+    background-size: 260% 100%; background-position: 130% 0; opacity: 0;
+    transition: background-position 1.1s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
   }
-  .glass:hover::after { transform: translateX(420%) rotate(12deg); opacity: 1; }
+  .glass:hover::after { background-position: -30% 0; opacity: 1; }
   .step:hover { transform: translateY(-2px); box-shadow: var(--shadow), 0 14px 34px rgba(14,39,64,.18), inset 0 1px 0 var(--glass-edge), inset 0 -18px 36px var(--frost); }
   .step { background-color: var(--step1); padding: 20px; display: grid; gap: 14px; }
   .steps > .step:nth-child(2) { background-color: var(--step2); }
@@ -503,6 +513,31 @@
   .pv-tytul svg { width: 44px; height: 30px; flex: none; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .pv-box { display: grid; gap: 10px; }
 
+  /* Udostępnianie strony */
+  .udostepnij-wiersz { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+  .btn-udostepnij {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    background: #FFFFFF; color: #0B3563; border: 0; font: 600 14px var(--body); box-shadow: 0 3px 10px rgba(0,0,0,.2);
+  }
+  .btn-udostepnij svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .btn-udostepnij:focus-visible { outline: 3px solid #FFD3A1; outline-offset: 2px; }
+  .udostepnij-status { color: #EAF3FC; font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+
+  /* Wiszące sople pod każdym blokiem i kafelkiem */
+  .glass::before, header::after {
+    content: ""; position: absolute; left: 16px; right: 16px; top: calc(100% - 1px); height: 18px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Crect width='120' height='2.4' rx='1.2' fill='rgba(240,249,255,.97)'/%3E%3Cpath d='M5.6 1Q7.8100000000000005 8.8 9 16Q10.19 8.8 12.4 1ZM20.6 1Q22.81 4.4 24 8Q25.19 4.4 27.4 1ZM33.6 1Q35.81 7.2 37 13Q38.19 7.2 40.4 1ZM51.6 1Q53.81 3.3 55 6Q56.19 3.3 58.4 1ZM66.6 1Q68.81 9.4 70 17Q71.19 9.4 73.4 1ZM82.6 1Q84.81 5.5 86 10Q87.19 5.5 89.4 1ZM100.6 1Q102.81 7.7 104 14Q105.19 7.7 107.4 1Z' fill='rgba(236,247,255,.93)' stroke='rgba(95,148,198,.85)' stroke-width='.7'/%3E%3Cpath d='M7.8 3L8.7 9.9M22.8 3L23.7 5.0M35.8 3L36.7 8.1M53.8 3L54.7 3.7M68.8 3L69.7 10.5M84.8 3L85.7 6.2M102.8 3L103.7 8.7' stroke='rgba(255,255,255,1)' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x; pointer-events: none; z-index: 2;
+    filter: drop-shadow(0 2px 2px rgba(14,39,64,.18));
+  }
+  header { position: relative; }
+  .cover label { position: relative; }
+  .cover label::after {
+    content: ""; position: absolute; left: 10px; right: 10px; top: calc(100% - 1px); height: 10px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='10' viewBox='0 0 54 10'%3E%3Crect width='54' height='2.4' rx='1.2' fill='rgba(240,249,255,.97)'/%3E%3Cpath d='M4.6 1Q6.16 5.0 7 9Q7.84 5.0 9.4 1ZM16.6 1Q18.16 2.8 19 5Q19.84 2.8 21.4 1ZM28.6 1Q30.16 4.4 31 8Q31.84 4.4 33.4 1ZM42.6 1Q44.16 2.5 45 4.5Q45.84 2.5 47.4 1Z' fill='rgba(236,247,255,.93)' stroke='rgba(95,148,198,.85)' stroke-width='.7'/%3E%3Cpath d='M6.2 3L6.8 5.6M18.2 3L18.8 3.1M30.2 3L30.8 5.0M44.2 3L44.8 2.8' stroke='rgba(255,255,255,1)' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x; pointer-events: none;
+  }
+  .cover input:disabled + label::after { opacity: .5; }
+  .bottom-bar::before { display: none; }
+
   /* Sprzęt i zabezpieczenie terenu */
   .cover .cena { font: 600 12px var(--mono); color: var(--ink); margin-top: 2px; }
   .tag-zal { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 11px var(--body); letter-spacing: .04em; }
@@ -575,6 +610,13 @@
     <h1 id="tytul">Ile kosztuje odśnieżenie Twojego dachu?</h1>
     <p class="lead" id="lead">Ustaw kąt dachu, wybierz pokrycie i powierzchnię. Cenę widzisz od razu, a zapytanie trafia prosto do nas.</p>
     <span class="tryb" id="tryb" aria-live="polite"></span>
+    <div class="udostepnij-wiersz">
+      <button class="btn-udostepnij" type="button" id="udostepnij">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>
+        Udostępnij stronę
+      </button>
+      <span class="udostepnij-status" id="udostepnijStatus" aria-live="polite"></span>
+    </div>
   </header>
 
   <div class="tabs glass" role="tablist" aria-label="Rodzaj obiektu" id="rodzajObiektu" style="scroll-margin-top:20px">
@@ -1104,6 +1146,8 @@ const CONFIG = {
   // Na własnej stronie: adres formularza np. z Formspree (https://formspree.io/f/xxxx).
   // Puste = zapytania zapisują się w panelu właściciela (podgląd na claude.ai).
   formEndpoint: "",
+  // Publiczny adres strony (do udostępniania)
+  adresStrony: "https://mat101sonms-crypto.github.io/kalkulator-odsniezania/",
   // Kąt dachu → mnożnik trudności (stromy dach = więcej zabezpieczeń, alpinista)
   spadki: [
     { do: 10, nazwa: "Dach płaski",    mnoznik: 1.0 },
@@ -2276,6 +2320,18 @@ $("kopiujWycene").addEventListener("click", () => {
     if (window.matchMedia && window.matchMedia("(hover: none)").matches) zamknij();
   });
 })();
+
+// ===== Udostępnij stronę: menu udostępniania w telefonie albo kopiowanie linku =====
+$("udostepnij").addEventListener("click", async () => {
+  const st = $("udostepnijStatus");
+  const dane = { title: "Kalkulator odśnieżania dachów", text: "Sprawdź, ile kosztuje odśnieżenie dachu — cena od razu:", url: CONFIG.adresStrony };
+  if (navigator.share) {
+    try { await navigator.share(dane); st.textContent = ""; return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(CONFIG.adresStrony); st.textContent = "Link skopiowany. Wklej go w wiadomości."; }
+  catch (e) { st.textContent = "Link do strony: " + CONFIG.adresStrony; }
+});
 
 function ustawObiekt(id) {
   const zmianaTrybu = document.documentElement.dataset.obiekt && document.documentElement.dataset.obiekt !== id;
