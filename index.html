@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=DM+Sans:wght@500;700&text=Wykona%C5%82Mateusz%20Sondejmateuszsondej.tech&display=swap">
 <style>
   :root {
     /* Zimowe niebo */
@@ -109,8 +110,27 @@
   }
   .tryb svg { width: 26px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   @media (prefers-reduced-motion: reduce) { header.zmiana { animation: none; } .zdjecie-hala { transition: none; } }
-  .credit { margin: 0; justify-self: center; font-size: 12px; color: var(--ink); background: var(--glass-strong); padding: 4px 10px; border-radius: 999px; }
-  .credit a { color: inherit; }
+  /* ===== Podpis autora: lewa połowa jak strona vintage, prawa jak wersja współczesna ===== */
+  .ms-podpis{display:inline-flex;align-items:stretch;justify-self:center;border-radius:999px;text-decoration:none;box-shadow:0 10px 24px -12px rgba(0,0,0,.55);transition:transform .3s cubic-bezier(.2,.7,.1,1),box-shadow .3s;-webkit-tap-highlight-color:transparent}
+  .ms-podpis:hover{transform:translateY(-2px);box-shadow:0 16px 30px -12px rgba(0,0,0,.6)}
+  .ms-podpis:focus-visible{outline:2px solid #e2b23a;outline-offset:3px}
+  .ms-podpis__dawniej{display:inline-flex;align-items:center;gap:7px;padding:6px 24px 6px 11px;background:#f2e8d5;color:#8c2a1c;border:1.5px solid #1d1813;border-right:0;border-radius:999px 0 0 999px;box-shadow:inset 0 0 0 2px #f2e8d5,inset 0 0 0 3px #1d1813}
+  .ms-podpis__dawniej svg{width:22px;height:22px;color:#c4862a;flex:none;transition:transform .7s cubic-bezier(.2,.7,.1,1)}
+  .ms-podpis:hover .ms-podpis__dawniej svg{transform:rotate(60deg)}
+  .ms-podpis__skrypt{font:400 23px/1 "Pinyon Script",cursive;padding-top:3px}
+  .ms-podpis__dzis{position:relative;display:inline-flex;align-items:center;gap:10px;margin-left:-15px;padding:7px 17px 7px 27px;background:#0f1412;color:#eef2ee;border-radius:0 999px 999px 0;clip-path:polygon(15px 0,100% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 1px rgba(226,178,58,.5);font:500 14px/1.15 "DM Sans",system-ui,sans-serif;text-align:left}
+  .ms-podpis__dzis::before{content:"";position:absolute;left:0;top:0;bottom:0;width:15px;background:linear-gradient(to bottom right,transparent calc(50% - 1px),#e2b23a calc(50% - 1px),#e2b23a calc(50% + 1px),transparent calc(50% + 1px))}
+  .ms-podpis__kropki{display:inline-flex;gap:4px;flex:none}
+  .ms-podpis__kropki i{width:8px;height:8px;border-radius:50%;background:#ff5f57}
+  .ms-podpis__kropki i:nth-child(2){background:#febc2e}
+  .ms-podpis__kropki i:nth-child(3){background:#28c840}
+  .ms-podpis__tekst{display:grid}
+  .ms-podpis__tekst b{font-weight:700;letter-spacing:-.01em}
+  .ms-podpis__tekst small{font-size:11px;color:rgba(238,242,238,.62)}
+  .ms-podpis__strzalka{color:#e2b23a;font-size:16px;transition:transform .3s cubic-bezier(.2,.7,.1,1)}
+  .ms-podpis:hover .ms-podpis__strzalka{transform:translateX(4px)}
+  @media (prefers-reduced-motion:reduce){.ms-podpis,.ms-podpis *{transition:none!important}}
+  .ms-podpis { margin-top: 4px; }
   .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; display: grid; gap: 26px; }
 
   /* Baner z nagłówkiem: to samo zdjęcie co w tle, przyciemnione po stronie tekstu */
@@ -1131,6 +1151,12 @@
     </div>
     <ul id="ownerList"></ul>
   </section>
+
+  <!-- Podpis autora z linkiem do mateuszsondej.tech -->
+  <a class="ms-podpis" href="https://mateuszsondej.tech/" target="_blank" rel="noopener" title="Strona autora: mateuszsondej.tech">
+    <span class="ms-podpis__dawniej"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="currentColor"><g id="ms-platek"><path fill-rule="evenodd" d="M0,-11 C8,-21 8,-35 0,-46 C-8,-35 -8,-21 0,-11Z M0,-18 C3,-24 3,-32 0,-38 C-3,-32 -3,-24 0,-18Z"/><circle cx="0" cy="-40" r="2.6" transform="rotate(15)"/></g><use href="#ms-platek" transform="rotate(30)"/><use href="#ms-platek" transform="rotate(60)"/><use href="#ms-platek" transform="rotate(90)"/><use href="#ms-platek" transform="rotate(120)"/><use href="#ms-platek" transform="rotate(150)"/><use href="#ms-platek" transform="rotate(180)"/><use href="#ms-platek" transform="rotate(210)"/><use href="#ms-platek" transform="rotate(240)"/><use href="#ms-platek" transform="rotate(270)"/><use href="#ms-platek" transform="rotate(300)"/><use href="#ms-platek" transform="rotate(330)"/><circle r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><circle r="3.4"/></g></svg><span class="ms-podpis__skrypt">Wykonał</span></span>
+    <span class="ms-podpis__dzis"><span class="ms-podpis__kropki" aria-hidden="true"><i></i><i></i><i></i></span><span class="ms-podpis__tekst"><b>Mateusz Sondej</b><small>mateuszsondej.tech</small></span><span class="ms-podpis__strzalka" aria-hidden="true">→</span></span>
+  </a>
 </div>
 
 <div class="panel-strefa" id="panelStrefa" aria-hidden="true"></div>
