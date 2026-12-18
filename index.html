@@ -1219,7 +1219,7 @@ const CONFIG = {
   stawkaZaKm: 2.5,            // zł za każdy km powyżej limitu
   // Na własnej stronie: adres formularza np. z Formspree (https://formspree.io/f/xxxx).
   // Puste = zapytania zapisują się w panelu właściciela (podgląd na claude.ai).
-  formEndpoint: "",
+  formEndpoint: "/api/zapytanie",   // zapytania trafiają do panelu i na Gmaila właściciela (zaplecze na serwerze)
   // Publiczny adres strony (do udostępniania)
   adresStrony: "https://mateuszsondej.tech/",
   // Kąt dachu → mnożnik trudności (stromy dach = więcej zabezpieczeń, alpinista)
@@ -2621,6 +2621,7 @@ $("form").addEventListener("submit", async (e) => {
     imie, telefon, miejscowosc, kodPocztowy: $("kodPocztowy").value.trim(),
     email: $("email").value.trim(),
     uwagi: $("uwagi").value.trim(),
+    opis: tekstWyceny(),
     ...ostatniaWycena,
     czas: new Date().toISOString()
   };
